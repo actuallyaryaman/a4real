@@ -21,11 +21,7 @@ def local_or_url(value):
     raise ValueError('Unsupported or missing link: '+value)
 def a(label,url,cls='text-link'):
     target=local_or_url(url)
-    if target.startswith('mailto:'):icon=''
-    elif target.startswith(('https://','http://')):icon='↗'
-    elif target.lower().endswith('.pdf'):icon='↓'
-    elif label.startswith('Back to') or label=='All writing':icon='←'
-    else:icon='→'
+    icon='↗' if target.startswith(('https://','http://')) else ''
     mark=f' <span aria-hidden="true">{icon}</span>' if icon else ''
     return f'<a class="{cls}" href="{e(target)}">{e(label)}{mark}</a>'
 def version(path):return hashlib.sha256((ROOT/path).read_bytes()).hexdigest()[:12]
@@ -41,13 +37,25 @@ if email and ('@' not in email or any(ch in email for ch in '\n\r?')):raise Valu
 def article_title(value):
     return e(value).replace('OnePlus 12R','OnePlus\u00a012R').replace('Ace 3','Ace\u00a03')
 
-def project_preview(p):
+def project_preview(p,home=False):
     if not p.get('preview'):return ''
+    def crop(box,alt):
+        return f'<svg class="interface-detail" viewBox="{e(box)}" role="img" aria-label="{e(alt)}"><image href="{e(p["preview"])}" width="1280" height="900"/></svg>'
+    overview=f'<img src="{e(p["preview"])}" width="1280" height="900" alt="{e(p["previewAlt"])}" loading="lazy" decoding="async">'
+    if home:
+        box=p.get('homeViewBox') or p.get('detailViewBox')
+        alt=p.get('homeAlt') or p.get('detailAlt') or p['previewAlt']
+        visual=crop(box,alt) if box else overview
+        caption=p.get('homeCaption') or p.get('detailCaption') or p.get('previewCaption')
+        return f'<figure class="project-preview">{visual}<figcaption>{e(caption)}<br>{a("View full interface",p["preview"])}</figcaption></figure>'
+    if p.get('previewLayout')=='paired' and p.get('detailViewBox'):
+        pair=f'<div class="preview-pair"><div class="preview-overview">{overview}</div><div class="preview-detail">{crop(p["detailViewBox"],p["detailAlt"])}</div></div>'
+        return f'<figure class="project-preview project-preview-paired">{pair}<figcaption>{e(p["previewCaption"])}<br>{a("View full interface",p["preview"])}</figcaption></figure>'
     if p.get('detailViewBox'):
-        visual=f'<svg class="interface-detail" viewBox="{e(p["detailViewBox"])}" role="img" aria-label="{e(p["detailAlt"])}"><image href="{e(p["preview"])}" width="1280" height="900"/></svg>'
+        visual=crop(p['detailViewBox'],p['detailAlt'])
         caption=e(p['detailCaption'])
     else:
-        visual=f'<img src="{e(p["preview"])}" width="1280" height="900" alt="{e(p["previewAlt"])}" loading="lazy" decoding="async">'
+        visual=overview
         caption=e(p['previewCaption'])
     return f'<figure class="project-preview">{visual}<figcaption>{caption}<br>{a("View full interface",p["preview"])}</figcaption></figure>'
 
@@ -89,23 +97,34 @@ if worker_url:
     if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('','/'):
         raise ValueError('music.workerUrl must be an HTTPS origin without a path or credentials')
 music_endpoint=worker_url+'/api/now-playing' if worker_url else ''
-hero=f'''<section class="wrap welcome" aria-labelledby="name"><div class="welcome-copy"><p class="hello-note">{e(c['heroNote'])}</p><h1 id="name">{e(h['greetingLines'][0])}<br><span>{e(h['greetingLines'][1])}</span></h1><p class="welcome-intro">{e(c['intro'])}</p><div class="lead-actions">{a(h['workLabel'],'projects.html','text-link primary-link')}{a(h['resumeLabel'],resume)}</div></div></section>'''
-playlist_note=f'''<aside class="music-card" aria-labelledby="music-heading" data-music data-endpoint="{e(music_endpoint)}" data-state="loading"><header class="music-header"><h2 id="music-heading">{e(music.get('heading','On rotation'))}</h2><span class="music-indicator" aria-hidden="true"></span></header><div class="music-body"><div class="music-cover"><svg class="music-placeholder" viewBox="0 0 160 160" aria-hidden="true"><path d="M27 111V63h22v48m20 21V29h22v103m20-42V70h22v20" fill="currentColor"/><path d="M8 8h144v144H8z" fill="none" stroke="currentColor" stroke-width="1"/></svg><a data-music-art-link hidden aria-label="Find track on Apple Music"><img data-music-art width="196" height="196" alt="" hidden referrerpolicy="no-referrer" decoding="async"></a></div><div class="music-info"><p class="music-status" data-music-status>Recent listening</p><h3 class="music-title"><a data-music-track hidden></a><span data-music-fallback>Between tracks.</span></h3><p class="music-artist" data-music-artist>Music, across devices.</p><p class="music-album" data-music-album></p><p class="music-note" data-music-note aria-live="polite" aria-atomic="true">Checking Last.fm…</p></div></div><div class="music-links"><a data-music-listen hidden>Apple Music ↗</a>{a('My playlists','blog-playlist.html')}</div><noscript><p class="music-noscript">Enable JavaScript for listening updates.</p></noscript></aside>'''
-selected=[next(p for p in c['projects'] if p['id']==id) for id in h['selectedIds']]
-work_home='<section class="wrap editorial-section home-work"><div class="section-title"><h2>'+e(h['selectedHeading'])+'</h2>'+a('All projects','projects.html')+'</div><div class="work-links">'+''.join(f'<article class="work-{e(p["id"])}">{project_preview(p)}<div class="work-copy"><p class="small-label">{e(p["category"])} · {e(p["status"])}</p><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p><p class="home-role">{e(p.get("roleSummary",p["context"]))}</p>{project_actions(p,home=True)}</div></article>' for p in selected)+'</div><div class="work-footnote"><span>'+e(h['workFootnote'])+'</span><div class="link-rail">'+''.join(a(x['label'],x['url']) for x in h['workLinks'])+'</div></div></section>'
+hero=f'''<section class="wrap welcome" aria-labelledby="name"><div class="welcome-copy"><h1 id="name">{e(h['greetingLines'][0])}<br><span>{e(h['greetingLines'][1])}</span></h1><p class="welcome-intro">{e(c['intro'])}</p><div class="lead-actions">{a(h['workLabel'],'projects.html','text-link primary-link')}{a(h['resumeLabel'],resume)}</div></div></section>'''
+playlist_note=f'''<aside class="music-card" aria-labelledby="music-heading" data-music data-endpoint="{e(music_endpoint)}" data-state="{'loading' if music_endpoint else 'unavailable'}"><h2 class="music-heading" id="music-heading">Listening</h2><div class="music-cover"><svg class="music-placeholder" viewBox="0 0 160 160" aria-hidden="true"><path d="M27 111V63h22v48m20 21V29h22v103m20-42V70h22v20" fill="currentColor"/><path d="M8 8h144v144H8z" fill="none" stroke="currentColor" stroke-width="1"/></svg><a data-music-art-link hidden aria-label="Find track on Apple Music"><img data-music-art width="196" height="196" alt="" hidden referrerpolicy="no-referrer" decoding="async"></a></div><div class="music-info"><p class="music-status"><span class="music-indicator" aria-hidden="true"></span><span data-music-status aria-live="polite" aria-atomic="true">{'Listening' if music_endpoint else 'Unavailable'}</span></p><h3 class="music-title" id="music-title-text"><a data-music-track hidden></a></h3><button class="music-title-toggle" type="button" data-music-toggle aria-expanded="false" aria-controls="music-title-text" hidden>Full title</button><p class="music-artist" data-music-artist hidden></p></div><a class="music-playlist" href="blog-playlist.html">Playlist</a></aside>'''
+project_by_id={p['id']:p for p in c['projects']}
+selected=[project_by_id[id] for id in h['selectedIds'] if id in project_by_id]
+compact=[project_by_id[id] for id in h.get('compactIds',[]) if id in project_by_id]
+def home_support(p):
+    return f'<article class="home-support"><p class="small-label">{e(p["category"])} · {e(p["status"])}</p><div><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p></div>{project_actions(p,home=True)}</article>'
+work_home='<section class="wrap editorial-section home-work"><div class="section-title"><h2>'+e(h['selectedHeading'])+'</h2>'+a('All projects','projects.html')+'</div><div class="work-links">'+''.join(f'<article class="work-{e(p["id"])}">{project_preview(p,home=True)}<div class="work-copy"><p class="small-label">{e(p["category"])} · {e(p["status"])}</p><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p><p class="home-role">{e(p.get("roleSummary",p["context"]))}</p>{project_actions(p,home=True)}</div></article>' for p in selected)+'</div>'+''.join(home_support(p) for p in compact)+'<div class="work-footnote"><span>'+e(h['workFootnote'])+'</span><div class="link-rail">'+''.join(a(x['label'],x['url']) for x in h['workLinks'])+'</div></div></section>'
 
-featured=posts[0] if posts else None
+featured_slug=c.get('blog',{}).get('featuredSlug')
+featured=next((p for p in posts if featured_slug and p['slug']==featured_slug),None)
+if featured_slug and not featured:
+    warnings.append(f'Featured slug "{featured_slug}" not found; using the newest post.')
+featured=featured or (posts[0] if posts else None)
 def featured_post(p):
-    return f'<article class="featured-post"><div><p class="small-label">Featured article · {e(" / ".join(p["tags"][:2]))}</p><h2><a href="blog-{e(p["slug"])}.html">{e(p["title"])}</a></h2></div><div><p>{e(p["description"])}</p><p class="feature-date">{post_date(p)} · {p["minutes"]} min read</p>{a("Read the article","blog-"+p["slug"]+".html")}</div></article>'
-writing_home='<section class="wrap editorial-section home-writing"><div class="section-title"><h2>'+e(h['writingHeading'])+'</h2>'+a('Browse writing','blog.html')+'</div>'+(featured_post(featured) if featured else '')+''.join(post_row(p) for p in posts if p['slug'] in ['playlist'])+'</section>'
+    return f'<article class="featured-post"><div><p class="small-label">Featured · {e(" / ".join(p["tags"][:2]))}</p><h2><a href="blog-{e(p["slug"])}.html">{e(p["title"])}</a></h2></div><div><p>{e(p["description"])}</p><p class="feature-date">{post_date(p)} · {p["minutes"]} min read</p>{a("Read the article","blog-"+p["slug"]+".html")}</div></article>'
+personal_slug=h.get('personalSlug')
+personal=[p for p in posts if personal_slug and p['slug']==personal_slug and p is not featured]
+personal_home=('<div class="home-personal">'+''.join(post_row(p) for p in personal[:1])+'</div>') if personal else ''
+writing_home='<section class="wrap editorial-section home-writing"><div class="section-title"><h2>'+e(h['writingHeading'])+'</h2>'+a('All writing','blog.html')+'</div>'+(featured_post(featured) if featured else '')+personal_home+'</section>'
 home='<div class="home-opening">'+hero+work_home+playlist_note+'</div>'+writing_home
 
-project_page=page_intro('Things I make & maintain','Security tools, interactive explanations, and Android maintenance.')+'<nav class="wrap project-jumps" aria-label="On this page"><a href="#work">Selected projects</a><a href="#small-tools">Smaller tools</a><a href="#contributions">Open-source contributions</a></nav><section class="wrap project-stories" id="work" aria-label="Selected projects">'+''.join(project(p) for p in c['projects'])+'</section><section class="wrap editorial-section other-work" id="small-tools"><div class="section-title"><h2>Smaller tools</h2></div>'+''.join(f'<article id="{e(p["id"])}"><h3>{e(p["title"])}</h3><p>{e(p["text"])}</p>{a(p["label"],p["url"])}</article>' for p in c['otherWork'] if p['id'] in ['arch','fuelish'])+'</section><section class="wrap editorial-section" id="contributions"><div class="section-title"><h2>Open-source contributions</h2><p class="section-note">Status last checked · October 2026</p></div>'+contributions()+'</section>'
+project_page=page_intro('Projects','Security tools, interactive explanations, and Android maintenance.')+'<nav class="wrap project-jumps" aria-label="On this page"><a href="#work">Work</a><a href="#small-tools">Tools</a><a href="#contributions">Contributions</a></nav><section class="wrap project-stories" id="work" aria-label="Selected projects">'+''.join(project(p) for p in c['projects'])+'</section><section class="wrap editorial-section other-work" id="small-tools"><div class="section-title"><h2>Tools</h2></div>'+''.join(f'<article id="{e(p["id"])}"><h3>{e(p["title"])}</h3><p>{e(p["text"])}</p>{a(p["label"],p["url"])}</article>' for p in c['otherWork'] if p['id'] in ['arch','fuelish'])+'</section><section class="wrap editorial-section" id="contributions"><div class="section-title"><h2>Contributions</h2><p class="section-note">Status last checked · October 2026</p></div>'+contributions()+'</section>'
 
 writing_themes=[('workbench','At the workbench','Guides, tools, and project notes.'),('off-the-clock','Off the clock','Music and personal writing.')]
 def theme_posts(key):return [p for p in posts if p['theme']==key]
 def theme_url(key):return 'writing-'+key+'.html'
-blog_page=page_intro(c['blog']['heading'],'Notes from the workbench, and a little outside it.')+'<nav class="wrap writing-themes writing-mobile-index" aria-label="Writing categories">'+''.join(a(label,theme_url(key)) for key,label,_ in writing_themes)+'</nav><div class="wrap writing-columns writing-overview">'+''.join(f'<section class="theme-section" id="{key}" aria-labelledby="{key}-heading"><header class="theme-heading"><h2 id="{key}-heading"><a href="{theme_url(key)}">{e(label)}</a></h2><p>{e(description)}</p></header>'+(''.join(post_row(p) for p in theme_posts(key)[:3]) or '<p class="theme-empty">No notes here yet.</p>')+a(('View the note' if len(theme_posts(key))==1 else 'View all '+str(len(theme_posts(key)))+' notes'),theme_url(key),'text-link theme-all')+'</section>' for key,label,description in writing_themes)+'</div>'
+blog_page=page_intro(c['blog']['heading'],c['blog']['intro'])+'<div class="wrap writing-columns writing-overview">'+''.join(f'<section class="theme-section" id="{key}" aria-labelledby="{key}-heading"><header class="theme-heading"><h2 id="{key}-heading"><a href="{theme_url(key)}">{e(label)}</a></h2><p>{e(description)}</p></header>'+(''.join(post_row(p) for p in theme_posts(key)[:3]) or '<p class="theme-empty">No posts here yet.</p>')+(a('All '+str(len(theme_posts(key)))+' posts',theme_url(key),'text-link theme-all') if len(theme_posts(key))>1 else '')+'</section>' for key,label,description in writing_themes)+'</div>'
 
 
 resume_sections=[]
@@ -115,7 +134,9 @@ for section in c['resumeSections']:
         items.append(f'<div class="resume-entry"><h3>{e(item["title"])}</h3>'+(f'<p class="resume-date">{e(item["date"])}</p>' if item['date'] else '')+(f'<p class="resume-org">{e(item["organization"])}</p>' if item['organization'] else '')+''.join(f'<p>{e(text)}</p>' for text in item['paragraphs'])+(f'<div class="resume-source">{a("Source repository",item["url"])}</div>' if item.get('url') else '')+'</div>')
     resume_sections.append(f'<section class="resume-section"><h2>{e(section["title"])}</h2>'+''.join(items)+'</section>')
 resume_page=page_intro('Resume','Education, experience, and research.')+f'<section class="wrap resume-layout"><aside><h2>{e(c["name"])}</h2><p>{e(c["institution"])}</p><div class="resume-contact">{a("Download resume PDF",resume)}{"".join(a(address,"mailto:"+address) for address in c.get("resumeEmails",[email]))}'+''.join(a(p['label'],p['url']) for p in c['profileLinks'])+'</div></aside><div>'+(f'<p class="resume-profile">{e(c["resumeProfile"])}</p>' if c.get('resumeProfile') else '')+''.join(resume_sections)+'</div></section>'
-about_page=page_intro(c['about']['heading'],c['about']['intro'])+'<section class="wrap about-letter" aria-label="About me">'+''.join(f'<p>{e(text)}</p>' for text in c['about']['paragraphs'])+'</section>'
+about_links=c['about'].get('links',[])
+about_aside=('<aside class="about-links" aria-label="Related notes"><p class="small-label">Notes from these systems</p><nav>'+''.join(a(link['label'],link['url']) for link in about_links)+'</nav></aside>') if about_links else ''
+about_page=page_intro(c['about']['heading'],c['about']['intro'])+'<section class="wrap about-letter" aria-label="About me"><div class="about-prose">'+''.join(f'<p>{e(text)}</p>' for text in c['about']['paragraphs'])+'</div>'+about_aside+'</section>'
 
 pages={'index.html':('Home',home,c['description']),'projects.html':('Projects',project_page,'Selected security research, Android maintenance, and verified upstream contributions.'),'blog.html':('Writing',blog_page,c['blog']['intro']),'resume.html':('Resume',resume_page,'Education, internships, research, and certifications of Aryaman Srivastava.'),'about.html':('About',about_page,c['about']['intro'])}
 for key,label,description in writing_themes:
@@ -156,7 +177,7 @@ for filename,(label,body,description) in pages.items():
     display_font='plex-400'
     music_assets=(f'<link rel="stylesheet" href="assets/music.css?v={version("assets/music.css")}"><link rel="preconnect" href="{e(worker_url)}"><script type="module" data-source="assets/music.js">{(Path("assets/music.js")).read_text()}</script>' if filename=='index.html' else '')
     page=f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="theme-color" content="#120f0c"><meta property="og:type" content="{'article' if filename.startswith('blog-') else 'website'}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:image" content="{e(preview)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aryaman Srivastava — Systems &amp; Security"><meta name="twitter:card" content="summary_large_image">{canonical}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/{display_font}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css?v={version('styles.css')}"><link rel="stylesheet" href="editorial.css?v={version('editorial.css')}"><link rel="stylesheet" href="fonts.css?v={version('fonts.css')}">{music_assets}</head><body id="top"><a class="skip" href="#main">Skip to content</a><header class="wrap masthead"><a class="author-mark" href="index.html">Aryaman Srivastava<span aria-hidden="true">.</span></a><nav aria-label="Main navigation">{nav}</nav></header><main id="main" tabindex="-1">{body}</main><footer class="wrap site-footer"><div class="footer-contact"><h2>{e(c['contactHeading'])}</h2>{a(email,'mailto:'+email,'footer-email')}<div class="link-rail">{''.join(a(p['label'],p['url']) for p in c['profileLinks'])}</div></div><div class="footer-bottom"><span>{e(c['name'])}<br><span class="footer-note">MSc Cyber Security · NTU Singapore</span></span><a href="#top">Back to top ↑</a></div></footer></body></html>'''
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="theme-color" content="#141616"><meta property="og:type" content="{'article' if filename.startswith('blog-') else 'website'}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:image" content="{e(preview)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aryaman Srivastava — Systems &amp; Security"><meta name="twitter:card" content="summary_large_image">{canonical}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/{display_font}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css?v={version('styles.css')}"><link rel="stylesheet" href="editorial.css?v={version('editorial.css')}"><link rel="stylesheet" href="fonts.css?v={version('fonts.css')}">{music_assets}</head><body id="top"><a class="skip" href="#main">Skip to content</a><header class="wrap masthead"><a class="author-mark" href="index.html">Aryaman Srivastava<span aria-hidden="true">.</span></a><nav aria-label="Main navigation">{nav}</nav></header><main id="main" tabindex="-1">{body}</main><footer class="wrap site-footer"><div class="footer-contact"><h2>{e(c['contactHeading'])}</h2>{a(email,'mailto:'+email,'footer-email')}<div class="link-rail">{''.join(a(p['label'],p['url']) for p in c['profileLinks'])}</div></div><div class="footer-bottom"><span>{e(c['name'])}<br><span class="footer-note">MSc Cyber Security · NTU Singapore</span></span><a href="#top">Back to top ↑</a></div></footer></body></html>'''
     write_atomic(ROOT/filename,page);write_atomic(out/filename,page)
 for path in ['styles.css','tokens.css','editorial.css','fonts.css']:shutil.copy2(ROOT/path,out/path)
 shutil.copytree(ROOT/'assets',out/'assets',dirs_exist_ok=True)

@@ -40,7 +40,7 @@ const assert=require('node:assert/strict');
    assert(calls===1,'Stored paint must precede slow response');
    if(!process.env.PORTFOLIO_CDP)await page.locator('[data-music-art]').evaluate(img=>img.decode());
    const before=await page.locator('[data-music]').boundingBox();
-   for(const selector of ['track','art-link','listen'])assert.equal(await page.locator(`[data-music-${selector}]`).getAttribute('href'),track.track.appleMusicUrl);
+   for(const selector of ['track','art-link'])assert.equal(await page.locator(`[data-music-${selector}]`).getAttribute('href'),track.track.appleMusicUrl);
    assert.equal(await page.locator('.music-card a[href*="last.fm"]').count(),0);
    finish();await page.waitForFunction(()=>document.querySelector('[data-music-status]').textContent==='Now playing');
    const after=await page.locator('[data-music]').boundingBox();assert.equal(after.height,before.height);
@@ -50,7 +50,7 @@ const assert=require('node:assert/strict');
    assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=width);
    await page.screenshot({path:path.join(output,`cached-${width}.png`),fullPage:true});
    await page.locator('[data-music]').screenshot({path:path.join(output,`cached-card-${width}.png`)});
-   report.push({width,storedBeforeResponse:true,retainedOnError:true,offlineRetained:true,offlineMode:process.env.PORTFOLIO_CDP?'offline-event':'network-disconnected',appleLinks:3,layoutStable:true});await context.close();
+   report.push({width,storedBeforeResponse:true,retainedOnError:true,offlineRetained:true,offlineMode:process.env.PORTFOLIO_CDP?'offline-event':'network-disconnected',appleLinks:2,layoutStable:true});await context.close();
   }
   // First visit, unsafe catalog links, expiry, denied storage, bounded progressive updates.
   for(const scenario of ['cold','expired','corrupt','blocked','enriching']){
@@ -61,7 +61,7 @@ const assert=require('node:assert/strict');
    await page.route(base+'/',r=>r.fulfill({contentType:'text/html',body:source}));
    await page.route(endpoint,async r=>{calls++;if(scenario!=='enriching')await new Promise(r=>setTimeout(r,300));return r.fulfill({contentType:'application/json',body:JSON.stringify({...track,enriching:scenario==='enriching',track:{...track.track,artwork:null,appleMusicUrl:'javascript:alert(1)'}})}).catch(()=>{});});
    await page.goto(base+'/');
-   if(scenario!=='enriching'){assert.equal(await page.locator('[data-music-status]').textContent(),'Recent listening');assert(!(await page.locator('[data-music]').textContent()).includes('unavailable'));}
+   if(scenario!=='enriching'){assert.equal(await page.locator('[data-music-status]').textContent(),'Checking');assert(!(await page.locator('[data-music]').textContent()).includes('unavailable'));}
    await page.locator('[data-state=playing]').waitFor();assert((await page.locator('[data-music-track]').getAttribute('href')).startsWith('https://music.apple.com/in/search?term='));
    if(scenario==='enriching'){await page.waitForTimeout(5100);assert.equal(calls,3,'Only two early refreshes');}
    report.push({scenario,passed:true});await context.close();

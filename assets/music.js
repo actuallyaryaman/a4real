@@ -30,8 +30,8 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
   } catch { return; }
   card.dataset.musicMounted='true';
   const key='on-rotation:v2:'+endpoint.origin, maxAge=14*86400000;
-  const status=get('status'),title=get('track'),fallback=get('fallback'),artist=get('artist'),album=get('album'),note=get('note'),art=get('art'),artLink=get('art-link'),listen=get('listen');
-  let timer,controller,lastGood,lastRequest=0,stopped=false,followups=0,identity='';
+  const status=get('status'),title=get('track'),artist=get('artist'),art=get('art'),artLink=get('art-link'),titleToggle=get('toggle'),homeWork=card.parentElement?.querySelector('.home-work');
+  let timer,controller,lastGood,lastRequest=0,stopped=false,followups=0,identity='',shownTitle='';
   function snapshot(data) {
     if (!data || !['playing','recent'].includes(data.status) || !data.track || !Number.isFinite(Date.parse(data.checkedAt))) return null;
     if (Date.now()-Date.parse(data.checkedAt)>maxAge || Date.parse(data.checkedAt)>Date.now()+60000) return null;
@@ -41,10 +41,28 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
     return {status:data.status,checkedAt:data.checkedAt,stale:!!data.stale,enriching:!!data.enriching,track};
   }
   function quiet(empty=false) {
-    card.dataset.state=empty?'empty':'unavailable'; status.textContent=empty?'Nothing scrobbled yet':'Recent listening';
-    title.hidden=true;title.removeAttribute('href');fallback.hidden=false;fallback.textContent=empty?'A quiet moment.':'Between tracks.';
-    artist.textContent='Music, across devices.';album.textContent='';note.textContent=empty?'via Last.fm':'Updates will return shortly.';
-    art.hidden=true;art.removeAttribute('src');artLink.hidden=true;artLink.removeAttribute('href');listen.hidden=true;
+    card.dataset.state=empty?'empty':'unavailable'; status.textContent=empty?'Nothing yet':'Unavailable';
+    title.hidden=true;title.removeAttribute('href');artist.hidden=true;artist.textContent='';
+    art.hidden=true;art.removeAttribute('src');artLink.hidden=true;artLink.removeAttribute('href');
+    shownTitle='';collapseTitle();syncTitleToggle();
+  }
+  function collapseTitle() {card.classList.remove('is-title-expanded');titleToggle.setAttribute('aria-expanded','false');titleToggle.textContent='Full title';if(homeWork)homeWork.style.marginTop='';}
+  function syncTitleClearance() {
+    if(!homeWork)return;
+    homeWork.style.marginTop='';
+    if(!card.classList.contains('is-title-expanded'))return;
+    if(getComputedStyle(card).position!=='absolute')return;
+    const gap=Math.ceil(card.getBoundingClientRect().bottom-homeWork.getBoundingClientRect().top+24);
+    if(gap>0)homeWork.style.marginTop=gap+'px';
+  }
+  function syncTitleToggle() {
+    if(title.hidden){titleToggle.hidden=true;return;}
+    if(card.classList.contains('is-title-expanded')){titleToggle.hidden=false;return;}
+    const clamped=title.clientHeight;
+    card.classList.add('is-title-measuring');
+    const full=title.scrollHeight;
+    card.classList.remove('is-title-measuring');
+    titleToggle.hidden=full<=clamped+1;
   }
   function render(data,stored=false) {
     const stale=stored || data.stale || Date.now()-Date.parse(data.checkedAt)>180000;
@@ -52,24 +70,27 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
     card.dataset.state=playing?'playing':'recent';card.dataset.cached=String(!!stale);
     status.textContent=playing?'Now playing':stale && data.status==='playing'?'Last seen':'Last played';
     const name=text(track.title,'Unknown track'), by=text(track.artist,'Unknown artist'), apple=appleURL(track);
-    title.hidden=false;fallback.hidden=true;title.textContent=name;title.title=name;title.href=apple.url;
-    artist.textContent=by;artist.title=by;album.textContent=text(track.album);album.title=album.textContent;
-    for (const link of [title,artLink,listen]) {link.href=apple.url;link.setAttribute('aria-label',`${apple.matched?'Open':'Find'} ${name} by ${by} on Apple Music`);}
-    listen.hidden=false;listen.textContent='Apple Music ↗';
-    artLink.title=`Cover via ${track.artworkSource==='deezer'?'Deezer':'Last.fm'} · ${apple.matched?'Open':'Find on'} Apple Music`;
+    title.hidden=false;title.textContent=name;title.title=name;title.href=apple.url;
+    if(shownTitle!==name){shownTitle=name;collapseTitle();}
+    artist.hidden=false;artist.textContent=by;artist.title=by;
+    for (const link of [title,artLink]) {link.href=apple.url;link.setAttribute('aria-label',`${apple.matched?'Open':'Find'} ${name} by ${by} on Apple Music`);}
+    artLink.title=`${apple.matched?'Open':'Find'} on Apple Music`;
     const image=artworkURL(track.artwork);
     if (image && art.getAttribute('src')!==image) {art.hidden=true;artLink.hidden=true;art.src=image;}
     else if (!image) {art.hidden=true;artLink.hidden=true;art.removeAttribute('src');}
     else if (art.complete && art.naturalWidth) {art.hidden=false;artLink.hidden=false;}
-    const date=Date.parse(track.playedAt),stamp=Number.isFinite(date)?date:Date.parse(data.checkedAt);
-    const minutes=Math.max(0,Math.floor((Date.now()-stamp)/60000));
-    const when=minutes<1?'just now':minutes<60?`${minutes} min ago`:new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(stamp);
-    note.textContent=playing?'via Last.fm':`${stale?'Stored':'Last.fm'} · ${when}`;
+    requestAnimationFrame(syncTitleToggle);
   }
   function retain() {if(lastGood)render(lastGood,true);else quiet();}
   const imageLoaded=()=>{if(art.getAttribute('src')){art.hidden=false;artLink.hidden=!artLink.getAttribute('href');}};
   const imageFailed=()=>{art.hidden=true;artLink.hidden=true;};
   art.addEventListener('load',imageLoaded);art.addEventListener('error',imageFailed);
+  const toggleTitle=()=>{
+    if(card.classList.contains('is-title-expanded')){collapseTitle();requestAnimationFrame(syncTitleToggle);}
+    else{card.classList.add('is-title-expanded');titleToggle.setAttribute('aria-expanded','true');titleToggle.textContent='Show less';requestAnimationFrame(syncTitleClearance);}
+  };
+  titleToggle.addEventListener('click',toggleTitle);
+  const onResize=()=>{syncTitleToggle();syncTitleClearance();};window.addEventListener('resize',onResize);
   function schedule(delay=interval) {clearTimeout(timer);if(!stopped&&!document.hidden)timer=setTimeout(update,delay);}
   async function update() {
     if(stopped||document.hidden||controller)return;
@@ -100,11 +121,12 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
   function offline(){controller?.abort();retain();}
   function online(){update();}
   document.addEventListener('visibilitychange',visibility);window.addEventListener('offline',offline);window.addEventListener('online',online);
+  document.fonts?.ready.then(()=>{if(!stopped){syncTitleToggle();syncTitleClearance();}});
   try{lastGood=snapshot(JSON.parse(localStorage.getItem(key)));}catch{}
   if(lastGood)render(lastGood,true);
-  else {card.dataset.state='loading';status.textContent='Recent listening';note.textContent='Checking Last.fm…';}
+  else {card.dataset.state='loading';status.textContent='Checking';}
   update();
-  const stop=()=>{stopped=true;clearTimeout(timer);controller?.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);art.removeEventListener('load',imageLoaded);art.removeEventListener('error',imageFailed);delete card.dataset.musicMounted;};
+  const stop=()=>{stopped=true;clearTimeout(timer);controller?.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('resize',onResize);titleToggle.removeEventListener('click',toggleTitle);collapseTitle();art.removeEventListener('load',imageLoaded);art.removeEventListener('error',imageFailed);delete card.dataset.musicMounted;};
   card._stopMusic=stop;return stop;
 }
 for(const card of document.querySelectorAll('[data-music]'))if(!card.dataset.musicMounted)mountMusic(card);

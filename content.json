@@ -3,7 +3,6 @@
   "title": "Aryaman Srivastava — Systems & Security",
   "description": "Aryaman Srivastava — MSc Cyber Security at NTU Singapore. Cryptography, threat-hunting tools, Android device maintenance, and UI/UX.",
   "intro": "I study cybersecurity at NTU Singapore, maintain VoltageOS for the OnePlus 12R / Ace 3, and build security tools and interfaces.",
-  "heroNote": "Security, systems, and a few side quests.",
   "projects": [
     {
       "id": "trace",
@@ -13,7 +12,7 @@
       "summary": "From an unfamiliar log source to an investigation you can inspect.",
       "context": "Python · Elasticsearch · MCP · Schema generation · UI/UX",
       "body": [
-        "TRACE brings log onboarding, agent-assisted investigation, and independent evidence checks into one team project.",
+        "TRACE combines log onboarding, agent-assisted investigation, and independent evidence checks.",
         "My work covers unknown-schema generation, validation and reuse, shared source onboarding, and the UI/UX. The interface follows a recorded SSH case through six stages, with source records, query receipts, and claim checks available to inspect.",
         "The demo uses synthetic evidence. It supports analyst review; a verified citation is not a guarantee that an agent’s conclusion is correct."
       ],
@@ -24,8 +23,12 @@
       "variant": "trace",
       "preview": "assets/projects/trace.webp",
       "previewAlt": "TRACE interface showing the recorded SSH investigation, its six stages, source records, and evidence views.",
-      "previewCaption": "UI/UX by me · Recorded synthetic SSH case",
+      "previewCaption": "Recorded synthetic SSH case · Stage 01 of 06 · 35/35 source records parsed",
       "roleSummary": "Schema generation · Source onboarding · UI/UX",
+      "previewLayout": "paired",
+      "homeViewBox": "0 0 1280 900",
+      "homeAlt": "TRACE’s recorded SSH investigation: the 30-failed-logins case, stage one of six, source onboarding and a 35/35 evidence panel.",
+      "homeCaption": "Recorded synthetic SSH case · Onboarding and evidence",
       "demoUrl": "https://trace.a4real.org/",
       "demoLabel": "View recorded demo",
       "detailViewBox": "728 398 520 480",
@@ -53,6 +56,9 @@
       "previewAlt": "The Hidden Colouring lesson with a six-vertex colouring puzzle and an explanation of the prover and verifier.",
       "previewCaption": "The actual lesson · Six chapters and a Protocol Lab",
       "roleSummary": "Interactive cryptography lesson · Python protocol",
+      "homeViewBox": "270 340 970 490",
+      "homeAlt": "The Hidden Colouring challenge: a six-room graph coloured with three colours beside a field note explaining the rule.",
+      "homeCaption": "Challenge view · The public puzzle and the rule",
       "demoUrl": "https://zk.a4real.org/",
       "demoLabel": "Try the lesson",
       "detailViewBox": "280 390 560 395",
@@ -85,8 +91,7 @@
       ],
       "variant": "scope",
       "body": [
-        "All contacts, a few selected contacts, or none. Skopos applies those choices through Vector/libxposed; apps you haven’t configured keep their normal behaviour.",
-        "Built for Android 16 and a rooted Vector/libxposed setup. No runtime network dependency or telemetry."
+        "Built for Android 16 and a rooted Vector/libxposed setup, with no runtime network dependency or telemetry."
       ]
     },
     {
@@ -94,7 +99,7 @@
       "title": "VoltageOS · OnePlus 12R",
       "category": "Device maintenance",
       "status": "Device maintainer",
-      "summary": "I’m the VoltageOS device maintainer for the OnePlus 12R / Ace 3.",
+      "summary": "Firmware, recovery, and install notes for the OnePlus 12R / Ace 3.",
       "context": "Android · Firmware · Fastboot · ADB",
       "detail": "The installation notes cover matching firmware across both slots, flashing the boot and recovery images, ADB sideload, and recovery from installation errors. The linked device tree is a fork; it is not presented as an upstream merge.",
       "url": "https://github.com/actuallyaryaman/android_device_oneplus_aston",
@@ -111,10 +116,7 @@
           "text": "The OnePlus 12R device tree is linked for inspection; individual maintenance commits are not yet catalogued."
         }
       ],
-      "variant": "device",
-      "body": [
-        "The device tree and my installation instructions are linked below."
-      ]
+      "variant": "device"
     },
     {
       "id": "healthcare",
@@ -138,7 +140,7 @@
       ],
       "variant": "research",
       "body": [
-        "I worked on iterative experiments and output evaluation. My resume reports accuracy going from 50.0% to 79.8%; the dataset and evaluation write-up aren’t published here."
+        "My resume reports accuracy going from 50.0% to 79.8%; the dataset and evaluation write-up aren’t published here."
       ]
     }
   ],
@@ -158,7 +160,7 @@
       "url": "https://github.com/actuallyaryaman"
     }
   ],
-  "siteUrl": null,
+  "siteUrl": "https://a4real.org",
   "contactPlaceholder": "Contact email to be added.",
   "resumePlaceholder": "Resume to be added.",
   "unpublishedProject": {
@@ -170,12 +172,12 @@
     "Homelab service inventory and architecture notes",
     "Healthcare Q&A models, dataset, evaluation protocol, and paper/source link",
     "Academic dead man’s switch project evidence",
-    "Optional hero images referenced by blog Markdown",
-    "Public site URL for canonical/social metadata"
+    "Optional hero images referenced by blog Markdown"
   ],
   "blog": {
     "heading": "Writing",
-    "intro": "Notes, guides, and things I’ve figured out."
+    "intro": "Notes, guides, and a little music.",
+    "featuredSlug": "instructions"
   },
   "resumeSections": [
     {
@@ -340,29 +342,29 @@
   "resumeSource": "references/Aryaman_Srivastava.pdf",
   "home": {
     "introDetail": "Some days that means cloud security research. Other days, Linux troubleshooting, a new playlist, or a detour into philosophy.",
-    "selectedHeading": "A few things I’ve made",
+    "selectedHeading": "Selected work",
     "experienceHeading": "A little background",
-    "writingHeading": "From my notebook",
+    "writingHeading": "Writing",
     "aboutHeading": "A bit about me",
     "about": "I like working close to the system: maintaining Android ROMs, contributing Linux fixes, and looking after my own infrastructure. Studying security gives me another way to think about those same systems.",
     "aboutSecond": "Before NTU, I worked on React Native components at the National e-Governance Division and fine-tuned language models at the Directorate General of Hydrocarbons. These days, I’m interested in AI security, cloud security, and GRC.",
-    "workLabel": "Explore the work",
-    "resumeLabel": "The resume version",
+    "workLabel": "See projects",
+    "resumeLabel": "Resume",
     "greeting": "Hi, I’m Aryaman.",
     "selectedIds": [
       "trace",
       "hidden-colouring"
     ],
+    "compactIds": [
+      "android"
+    ],
+    "personalSlug": "playlist",
     "greetingLines": [
       "Hi, I’m",
       "Aryaman."
     ],
-    "workFootnote": "More from the workbench",
+    "workFootnote": "Also",
     "workLinks": [
-      {
-        "label": "VoltageOS · OnePlus 12R",
-        "url": "projects.html#android"
-      },
       {
         "label": "Skopos",
         "url": "projects.html#skopos"
@@ -444,10 +446,29 @@
   ],
   "about": {
     "heading": "About",
-    "intro": "I like working close to the system.",
+    "intro": "Phones, Linux, and a running playlist.",
     "paragraphs": [
-      "A lot of my learning starts with something I use: a phone, a Linux machine, or a service in my homelab. Maintaining those systems gives me practical questions to bring back to my security studies.",
-      "I’m interested in both the hands-on work and the decisions around it: how systems are operated, how risks are assessed, and what changes when AI becomes part of the system. That’s where my interests in cybersecurity, GRC, and AI security meet."
+      "I maintain VoltageOS for the OnePlus 12R / Ace 3. That means a device tree, firmware prerequisites, and installation notes covering both slots, clean and dirty flashes, and the recovery paths when sideloading goes wrong.",
+      "My own machines run Linux. I wrote an Arch setup script for repeatable installs, and a fan-control configuration for the ASUS Vivobook S15 that was merged into nbfc-linux.",
+      "Music runs alongside the rest: playlists I keep adding to, and the Last.fm snapshot on the home page. I’m studying MSc Cyber Security at NTU Singapore, after a BTech and internships in React Native and applied machine learning."
+    ],
+    "links": [
+      {
+        "label": "VoltageOS installation guide",
+        "url": "blog-instructions.html"
+      },
+      {
+        "label": "Arch setup script",
+        "url": "blog-arch-setup.html"
+      },
+      {
+        "label": "Playlists",
+        "url": "blog-playlist.html"
+      },
+      {
+        "label": "Vivobook fan-control PR",
+        "url": "https://github.com/nbfc-linux/nbfc-linux/pull/187"
+      }
     ]
   },
   "resumeEmails": [

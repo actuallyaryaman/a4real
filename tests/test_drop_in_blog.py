@@ -28,7 +28,7 @@ class DropInBlogTests(unittest.TestCase):
             archive=(root/'dist/blog.html').read_text()
             self.assertIn('First note',archive);self.assertIn('Second note',archive)
             self.assertIn('Listening note',archive)
-            self.assertIn('View all 5 notes',archive)
+            self.assertIn('All 5 posts',archive)
             self.assertIn('a-extra',(root/'dist/writing-workbench.html').read_text())
             self.assertIn('Listening note',(root/'dist/writing-off-the-clock.html').read_text())
             self.assertNotIn('Listening note',(root/'dist/writing-workbench.html').read_text())

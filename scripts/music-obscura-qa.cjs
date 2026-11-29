@@ -30,15 +30,16 @@ const assert=require('node:assert/strict');
  await new Promise(r=>server.listen(8015,'127.0.0.1',r));
  const browser=await playwright.chromium.connectOverCDP(process.env.PORTFOLIO_CDP||'ws://127.0.0.1:9237/devtools/browser'),report=[];
  try{
-  for(const width of [375,768,1440]){
+  for(const width of [320,375,768,1440]){
    const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'}),page=await context.newPage();
    let height;
    for(const state of ['playing','recent','missing','long','empty']){
     mode=state;await page.goto(base+'/');await page.evaluate(key=>localStorage.removeItem(key),key);await page.reload();
     await page.waitForFunction(state=>document.querySelector('[data-music]').dataset.state===(state==='playing'?'playing':state==='empty'?'empty':'recent'),state);
-    const card=page.locator('[data-music]'),box=await card.boundingBox();if(height)assert.equal(box.height,height,`${width}/${state}: height changed`);else height=box.height;
+    const card=page.locator('[data-music]'),box=await card.boundingBox();assert(box.height>=70&&box.height<=270,`${width}/${state}: not compact`);if(!height)height=box.height;if(width>700&&state!=='empty'){const work=await page.locator('.home-work').boundingBox();assert(box.y+box.height<=work.y,`${width}/${state}: overlaps work`);}
     assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=width,`${width}: overflow`);
     assert.equal(await page.locator('.music-card a[href*="last.fm"]').count(),0);
+    if(state==='long')assert(await page.locator('[data-music-toggle]').isVisible(),'Long title needs control');
     if(state!=='empty'){
      assert.equal(await page.locator('[data-music-track]').getAttribute('href'),'https://music.apple.com/in/album/123?i=456');
      assert.equal(await page.locator('[data-music-art-link]').getAttribute('href'),'https://music.apple.com/in/album/123?i=456');
@@ -54,7 +55,7 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('[data-music-track]').textContent(),'The long way home');finish();
    await page.locator('[data-state=playing]').waitFor();mode='error';await page.reload();
    await page.waitForFunction(()=>document.querySelector('[data-music]').dataset.cached==='true');assert.equal(await page.locator('[data-music-track]').textContent(),'The long way home');
-   const playlists=page.locator('.music-links a[href="blog-playlist.html"]');await playlists.focus();assert(await playlists.evaluate(el=>el===document.activeElement));await playlists.click();await page.waitForURL('**/blog-playlist.html',{waitUntil:'domcontentloaded'});
+   const playlists=page.locator('.music-playlist[href="blog-playlist.html"]');await playlists.focus();assert(await playlists.evaluate(el=>el===document.activeElement));await playlists.click();await page.waitForURL('**/blog-playlist.html',{waitUntil:'domcontentloaded'});
    report.push({width,storedBeforeResponse:true,retainedOnError:true,keyboardFocus:true,playlistClickNavigation:true});
    if(live?.track){mode='live';await page.goto(base+'/');await page.waitForFunction(name=>document.querySelector('[data-music-track]').textContent===name,live.track.title);const art=page.locator('[data-music-art]');await art.evaluate(img=>img.decode());assert(await art.isVisible());await page.screenshot({path:`${output}/${width}-live.png`,fullPage:true});await page.locator('[data-music]').screenshot({path:`${output}/card-${width}-live.png`});report.push({width,liveArtworkDecoded:true});}
    await context.close();

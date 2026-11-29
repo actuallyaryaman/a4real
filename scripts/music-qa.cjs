@@ -49,11 +49,15 @@ const assert=require('node:assert/strict');
     await page.locator(`[data-music][data-state=${expected}]`).waitFor();
     const image=page.locator('[data-music-art][src]');if(await image.count()){await image.evaluate(img=>img.decode());assert(await image.isVisible(),'Artwork did not become visible');}
     const card=page.locator('.music-card'),box=await card.boundingBox();
-    if(!initial)initial=box;assert.equal(box.height,initial.height,`${width} ${state}: layout changed`);
+    if(!initial)initial=box;assert(box.height>=70&&box.height<=270,`${width} ${state}: card not compact`);
+    if(['playing','recent','catalog'].includes(state))assert.equal(box.height,initial.height,`${width} ${state}: same-title layout changed`);
+    if(state!=='empty'){const work=await page.locator('.home-work').boundingBox();if(width>700)assert(box.y+box.height<=work.y,`${width} ${state}: card overlaps work`);}
+    if(state==='long'){assert(await page.locator('[data-music-toggle]').isVisible(),'Long title needs full-title control');}
+    if(state==='playing')assert(!(await page.locator('[data-music-toggle]').isVisible()),'Short title must not show full-title control');
     assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=width);
     if(width<=700)assert(box.y>=(await page.locator('.home-work').boundingBox()).y+(await page.locator('.home-work').boundingBox()).height);
     assert.equal(await page.locator('.music-card script,.music-card a[href^="javascript:"]').count(),0);
-    assert.equal(await page.locator('.music-links a').last().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+    assert.equal(await page.locator('.music-playlist').last().evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
     if(state==='catalog'){assert((await page.locator('[data-music-art-link]').getAttribute('href')).startsWith('https://music.apple.com/in/search?term='));assert((await page.locator('[data-music-art-link]').getAttribute('aria-label')).includes('on Apple Music'));await page.locator('[data-music-art-link]').focus();assert(await page.locator('[data-music-art-link]').evaluate(el=>el===document.activeElement));}
     if(state==='malicious'){assert((await page.locator('[data-music-track]').getAttribute('href')).startsWith('https://music.apple.com/in/search?term='));assert.equal(await page.locator('[data-music-art]').getAttribute('src'),null);}
     if(state==='stale')assert(!(await page.locator('[data-music-status]').textContent()).includes('Now playing'));
@@ -62,7 +66,7 @@ const assert=require('node:assert/strict');
     if(state==='recent'){
      await context.setOffline(true);await page.waitForFunction(()=>document.querySelector('[data-music]').dataset.cached==='true');assert.equal(await page.locator('[data-music]').getAttribute('data-state'),'recent');
      await context.setOffline(false);
-     const link=page.locator('.music-links a[href="blog-playlist.html"]');await link.focus();
+     const link=page.locator('.music-playlist[href="blog-playlist.html"]');await link.focus();
      assert(await link.evaluate(el=>el===document.activeElement));await page.keyboard.press('Enter');await page.waitForURL('**/blog-playlist.html');await page.waitForLoadState('load');
     }
     assert.deepEqual(errors,[]);report.push({width,height,state,overflow:false,layoutStable:true});

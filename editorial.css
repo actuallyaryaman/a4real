@@ -226,3 +226,105 @@ footer{align-items:start}footer>a{padding-block:6px}
 .writing-overview{padding-top:36px}.theme-heading h2 a{text-decoration:none}.theme-heading h2 a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--color-signal)}.theme-all{margin-top:24px}.category-back{padding-top:24px}@media(max-width:700px){.writing-overview{padding-top:28px}}
 
 .writing-mobile-index{display:none}@media(max-width:700px){.writing-mobile-index{display:flex;padding-bottom:0}}
+
+/* Keep blue links readable on light project inserts. */
+.case-scope{--color-teal:var(--color-accent-on-sheet)}
+
+/* Graphite/acid composition pass: feature TRACE, compact the supporting work, and quiet internal rules. */
+.home-opening>.welcome{padding:44px 300px 32px 0}
+.home-work{padding-block:10px 36px}.home-work .section-title{margin-bottom:28px}
+.home-writing{padding-block:20px 56px}
+.work-links>article.work-trace{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr);gap:44px;padding-block:16px 40px;align-items:center}
+.work-trace .work-copy h3{font-size:clamp(52px,6.2vw,74px);max-width:none;margin-block:16px}
+.work-trace .work-copy>p{font-size:18px;max-width:38ch}
+.work-trace .project-preview{width:100%}
+.work-trace .project-preview figcaption{padding-top:10px}
+.work-links>article.work-hidden-colouring{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:40px;padding-block:28px 32px;border-top:1px solid var(--color-rule-quiet);align-items:center}
+.work-hidden-colouring .project-preview{grid-column:2;grid-row:1;justify-self:end;width:100%;max-width:620px}
+.work-hidden-colouring .work-copy{grid-column:1;grid-row:1}
+.work-hidden-colouring .work-copy h3{font-size:clamp(32px,3.5vw,42px);max-width:14ch;margin-block:12px 14px}
+.work-hidden-colouring .work-copy>p{font-size:16px;max-width:32ch;color:var(--color-muted)}
+.work-hidden-colouring .home-role{font-size:12px}
+.work-hidden-colouring .project-actions{margin-top:16px}
+.home-support{display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:28px;align-items:start;border-top:1px solid var(--color-rule-quiet);padding-block:22px 24px}
+.home-support .small-label{color:var(--color-muted);margin-top:3px}
+.home-support h3{font:700 30px/1.15 var(--font-display);letter-spacing:-.015em;margin-bottom:8px}
+.home-support h3 a{text-decoration:none}.home-support h3 a:hover{text-decoration:underline;text-underline-offset:5px}
+.home-support p{font-size:15px;line-height:1.65;color:var(--color-muted);max-width:58ch}
+.home-support .project-actions{margin:0;justify-content:flex-end}
+.home-support+.work-footnote{border-top:1px solid var(--color-rule-quiet);margin-top:0!important;padding-top:18px}
+
+/* TRACE project page: overview and evidence detail share one figure. */
+.project-preview-paired .preview-pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+.project-preview-paired .preview-overview,.project-preview-paired .preview-detail{min-width:0}
+.project-preview-paired .preview-overview img,.project-preview-paired .preview-detail svg{display:block;width:100%;height:auto;background:var(--color-sheet);border:1px solid var(--color-rule-quiet)}
+.case-trace,.case-colouring{padding-block:32px 40px}
+.case-trace .case-reading{padding-top:4px}
+
+/* About: specifics with a compact reading rail, not a broad empty column. */
+.about-letter{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.7fr);gap:clamp(40px,6vw,80px);align-items:start;max-width:1120px;margin-inline:auto;padding-block:40px 60px;font-size:18px;line-height:1.75}
+.about-prose{max-width:660px}.about-prose p+p{margin-top:20px}
+.about-links{border-top:2px solid var(--color-ink);padding-top:16px}
+.about-links .small-label{color:var(--color-muted);font-size:12px}
+.about-links nav{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.about-links .text-link{white-space:normal;font-size:14px;line-height:1.45}
+
+/* One flat primary action; arrows only mark external destinations. */
+.primary-link{box-shadow:none}.primary-link:hover,.primary-link:active{box-shadow:none}
+.boundary-note li+li::before{content:none}
+
+/* Quieter separators inside a section; section heads keep the heavy rule. */
+.post-row{border-top-color:var(--color-rule-quiet)}
+.work-footnote{border-top-color:var(--color-rule-quiet)}
+.project-preview figcaption{border-top:0}
+
+@media(max-width:1000px){
+ .home-opening>.welcome{padding-right:264px;padding-block:40px 28px}
+ .work-links>article.work-trace{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:28px}
+ .work-trace .work-copy h3{font-size:48px}
+ .work-links>article.work-hidden-colouring{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px}
+ .work-hidden-colouring .work-copy h3{font-size:34px}
+ .home-support{grid-template-columns:150px minmax(0,1fr);gap:20px 24px}
+ .home-support .project-actions{grid-column:2;justify-content:flex-start;margin-top:2px}
+ .about-letter{gap:40px;font-size:17px}
+}
+@media(max-width:900px){
+ .project-preview-paired .preview-pair{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .home-opening>.welcome{padding:32px 0 32px}
+ .home-work{padding-block:8px 28px}
+ .home-writing{padding-block:16px 40px}
+ .work-links>article.work-trace,.work-links>article.work-hidden-colouring{gap:20px;padding-block:0 28px}
+ .work-links>article.work-hidden-colouring{padding-block:28px 0;margin-top:28px}
+ .work-trace .work-copy h3,.work-hidden-colouring .work-copy h3{font-size:38px;max-width:none;margin-block:10px 12px}
+ .work-trace .work-copy>p,.work-hidden-colouring .work-copy>p{font-size:16px;max-width:44ch}
+ .work-hidden-colouring .project-preview{max-width:none;justify-self:stretch}
+ .home-support{grid-template-columns:minmax(0,1fr);gap:10px;padding-block:20px}
+ .home-support .project-actions{grid-column:auto;margin-top:4px}
+ .home-support h3{font-size:26px}
+ .home-support+.work-footnote{padding-top:16px}
+ .project-preview-paired .preview-pair{gap:8px}
+ .project-preview-paired .preview-detail svg{max-height:280px;object-fit:cover}
+ .case-trace,.case-colouring{padding-block:28px 32px}
+ .about-letter{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:28px 40px;font-size:17px}
+ .about-links{max-width:420px}
+}
+
+/* Project stories: keep the visual beside the introduction, then let the evidence prose use the page width. */
+.case-trace{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:48px}
+.case-trace>.project-preview,.case-colouring>.project-preview{grid-row:1}
+.case-trace>.case-reading,.case-colouring>.case-reading{grid-column:1/-1;grid-row:2;max-width:760px;margin-top:10px}
+.case-trace .case-reading .project-prose,.case-colouring .case-reading .project-prose{max-width:760px}
+@media(max-width:1000px){.case-trace{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px}}
+@media(max-width:900px){.case-trace>.case-reading,.case-colouring>.case-reading{grid-column:1;grid-row:3;margin-top:12px}}
+
+@media(max-width:900px){
+ .case-trace,.case-colouring{grid-template-columns:minmax(0,1fr)}
+ .case-trace>.case-body,.case-colouring>.case-body{grid-column:1;grid-row:1}
+ .case-trace>.project-preview,.case-colouring>.project-preview{grid-column:1;grid-row:2}
+}
+
+
+/* Compact mobile chrome: five links in one row at 320px. */
+@media(max-width:700px){.masthead>nav{display:flex;justify-content:space-between;gap:4px}.masthead>nav a{min-height:44px;font-size:13px;letter-spacing:-.005em}}
