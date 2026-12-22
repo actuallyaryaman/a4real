@@ -1,0 +1,69 @@
+{
+  "checked": "2026-12-22",
+  "open": [
+    {
+      "repo": "MM2-0/Kvaesitso",
+      "ref": "2132",
+      "title": "Exclude locked Private Space apps from frequently used favourites",
+      "date": "2026-12-22"
+    },
+    {
+      "repo": "MM2-0/Kvaesitso",
+      "ref": "2130",
+      "title": "Keep custom Quick Action icons after saving",
+      "date": "2026-12-21"
+    },
+    {
+      "repo": "SeineEloquenz/fosswallet",
+      "ref": "836",
+      "title": "Share overlapping pass refreshes and validate downloaded updates",
+      "date": "2026-12-20"
+    },
+    {
+      "repo": "SeineEloquenz/fosswallet",
+      "ref": "835",
+      "title": "Require connectivity, bound retries and retire stale pass updates",
+      "date": "2026-12-20"
+    },
+    {
+      "repo": "vicinaehq/extensions",
+      "ref": "396",
+      "title": "feat: add brave extension",
+      "date": "2026-11-15"
+    },
+    {
+      "repo": "nbfc-linux/nbfc-linux",
+      "ref": "226",
+      "title": "Update and rename ASUS Vivobook S15-5506MA.json to ASUS Vivobook S 15…",
+      "date": "2026-09-13"
+    }
+  ],
+  "merged": [
+    {
+      "repo": "ay03/SE6014-Agentic-Threat-Hunting",
+      "ref": "32",
+      "title": "Add TRACE web UI with live and recorded investigations and full reports",
+      "date": "2026-10-28"
+    }
+  ],
+  "commits": [
+    {
+      "repo": "actuallyaryaman/scripts-aosp",
+      "ref": "79b9cf23881891e44e2c8458010923726b267176",
+      "title": "docs: restrict camera adaptation to standalone installer",
+      "date": "2026-10-26"
+    },
+    {
+      "repo": "actuallyaryaman/app-sec",
+      "ref": "ad3d3e7819671c15a4da5ca46f9935b43830116a",
+      "title": "Fix tmpfs mount options parsed as YAML list entries",
+      "date": "2026-10-13"
+    },
+    {
+      "repo": "actuallyaryaman/Skopos",
+      "ref": "c32abc0a5a15072a03aa1d8f5ae907eb1dd66b82",
+      "title": "Prepare v0.1 release",
+      "date": "2026-09-22"
+    }
+  ]
+}

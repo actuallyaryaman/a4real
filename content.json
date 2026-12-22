@@ -390,15 +390,6 @@
       "url": "https://github.com/ThatOneCalculator/asus-5606-fan-state/pull/7",
       "secondaryUrl": "https://github.com/ThatOneCalculator/asus-5606-fan-state/pull/9",
       "detail": "Both PRs were merged; verified implementation and follow-up."
-    },
-    {
-      "title": "Brave / Origin extension for Vicinae",
-      "repo": "vicinaehq / extensions",
-      "status": "Open PR",
-      "date": "Sep 2026",
-      "summary": "Submitted commands for searching bookmarks, history, tabs, and the web, plus opening browser windows. Reads local browser profiles and discovers the debugging endpoint for tab controls.",
-      "url": "https://github.com/vicinaehq/extensions/pull/396",
-      "detail": "Open, not merged, as of 14 October 2026. Verified changed files and extension README."
     }
   ],
   "otherWork": [
@@ -431,13 +422,15 @@
       "label": "Resume"
     }
   ],
-  "githubReview": {
+  "githubActivity": {
     "account": "actuallyaryaman",
-    "reviewed": "2026-10-14",
-    "method": "gh api --method GET only",
-    "mergedAuthorPRs": 49,
-    "openAuthorPRs": 2,
-    "selection": "Merged Linux hardware support changes, open Vicinae extension, and Android/privacy/security repositories. Small README edits and historical configuration submissions were not promoted as major features."
+    "exclude": [
+      "actuallyaryaman/a4real",
+      "actuallyaryaman/actuallyaryaman",
+      "actuallyaryaman/cloud-sec",
+      "actuallyaryaman/changelog",
+      "actuallyaryaman/the-hidden-colouring"
+    ]
   },
   "retiredPages": [
     "linkedin.html",

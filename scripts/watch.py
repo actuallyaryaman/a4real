@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess,sys,time
 ROOT=Path(__file__).resolve().parents[1]
 def snapshot():
-    files=[ROOT/f for f in ['content.json','tokens.css','styles.css','editorial.css','build.py','blog_engine.py','linkedin_engine.py','fonts.css']]
+    files=[ROOT/f for f in ['content.json','github-activity.json','tokens.css','styles.css','editorial.css','build.py','blog_engine.py','linkedin_engine.py','fonts.css']]
     files+=list((ROOT/'references/blog').rglob('*'))+list((ROOT/'references/linkedin').rglob('*'))+list((ROOT/'assets').rglob('*'))
     return {str(p):p.stat().st_mtime_ns for p in files if p.is_file()}
 def build():

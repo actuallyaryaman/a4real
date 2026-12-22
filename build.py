@@ -1,6 +1,7 @@
 """Static portfolio + Markdown blog builder. Run: python3 build.py."""
 import hashlib, html, json, re, shutil, tempfile
 from pathlib import Path
+from datetime import date
 from urllib.parse import urlparse
 from blog_engine import load_posts
 ROOT=Path(__file__).parent
@@ -77,9 +78,54 @@ def project(p,featured=False):
         return f'''<article class="case-study case-{e(p['variant'])}" id="{e(p['id'])}"><div class="case-body"><p class="case-meta"><span>{e(p['category'])}</span><span>{e(p['status'])}</span></p><h2>{e(p['title'])}</h2><p class="case-summary">{e(p['summary'])}</p>{project_actions(p)}</div>{diagram}<div class="case-reading"><div class="project-prose">{body}</div>{update}<p class="case-stack">{e(p['context'])}</p>{availability}</div></article>'''
     return f'''<article class="case-study case-{e(p['variant'])}" id="{e(p['id'])}"><div class="case-body"><p class="case-meta"><span>{e(p['category'])}</span><span>{e(p['status'])}</span></p><h2>{e(p['title'])}</h2><p class="case-summary">{e(p['summary'])}</p>{project_actions(p)}<div class="project-prose">{body}</div>{update}<p class="case-stack">{e(p['context'])}</p>{availability}</div>{diagram}</article>'''
 
-def contributions(short=False):
-    entries=c['contributions'][:2] if short else c['contributions']
+def contributions():
+    entries=c['contributions']
     return '<div class="contribution-list">'+''.join(f'''<article class="contribution"><div class="contribution-meta"><span class="status">{e(p['status'])}</span><span>{e(p['date'])}</span></div><div><h3>{e(p['title'])}</h3><p class="repo-label">{e(p['repo'])}</p><p>{e(p['summary'])}</p><div class="link-rail">{a('Pull request',p['url'])}{a('Follow-up',p['secondaryUrl']) if p.get('secondaryUrl') else ''}</div></div></article>''' for p in entries)+'</div>'
+
+snapshot = ROOT / 'github-activity.json'
+activity = json.loads(snapshot.read_text()) if snapshot.exists() else {}
+
+
+def activity_row(item, kind):
+    repo, ref = item['repo'], item['ref']
+    commit = kind == 'commits'
+    path = 'commit' if commit else 'pull'
+    name = repo.split('/')[1] if commit else repo
+    label = ref[:7] if commit else '#' + ref
+    stamp = date.fromisoformat(item['date']).strftime('%d %b %Y')
+    url = f'https://github.com/{repo}/{path}/{ref}'
+    return (f'<li><a href="{e(url)}"><span class="change-byline"><span class="change-meta">{e(name)} '
+            f'<span>{e(label)} ↗</span></span>'
+            f'<time datetime="{e(item["date"])}">{stamp}</time></span><span class="change-title">{e(item["title"])}</span></a></li>')
+
+
+def activity_panel(compact=False):
+    if not activity:
+        return ''
+    groups = []
+    for key, label in [('commits','Latest commits'), ('open','Open pull requests'), ('merged','Merged pull requests')]:
+        items = activity[key]
+        if not items or (compact and key == 'merged' and activity['open']):
+            continue
+        if compact:
+            items = items[:1]
+            label = {'commits':'From my projects','open':'Open pull request','merged':'Merged pull request'}[key]
+        rows = ''.join(activity_row(item, key) for item in items)
+        groups.append(f'<div class="changes-{key}"><h3>{label}</h3><ul>{rows}</ul></div>')
+    if not groups:
+        return ''
+    if compact:
+        link = a('More on Projects', 'projects.html#contributions')
+        heading = 'On GitHub'
+    else:
+        account = c['githubActivity']['account']
+        link = a('All pull requests', f'https://github.com/search?type=pullrequests&q=is%3Apr+is%3Apublic+author%3A{account}')
+        heading = 'Contributions'
+    checked = date.fromisoformat(activity['checked']).strftime('%d %b %Y')
+    return (f'<div class="section-title"><h2>{heading}</h2><div class="change-links">'
+            f'<span class="change-stamp">Checked {checked}</span>{link}</div></div>'
+            f'<div class="changes">{"".join(groups)}</div>')
+
 
 def post_date(p):
     return f'<time datetime="{e(p["date_iso"])}">{e(p["date"])}</time>' if p['date_iso'] else '<span>Undated</span>'
@@ -104,7 +150,7 @@ selected=[project_by_id[id] for id in h['selectedIds'] if id in project_by_id]
 compact=[project_by_id[id] for id in h.get('compactIds',[]) if id in project_by_id]
 def home_support(p):
     return f'<article class="home-support"><p class="small-label">{e(p["category"])} · {e(p["status"])}</p><div><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p></div>{project_actions(p,home=True)}</article>'
-work_home='<section class="wrap editorial-section home-work"><div class="section-title"><h2>'+e(h['selectedHeading'])+'</h2>'+a('All projects','projects.html')+'</div><div class="work-links">'+''.join(f'<article class="work-{e(p["id"])}">{project_preview(p,home=True)}<div class="work-copy"><p class="small-label">{e(p["category"])} · {e(p["status"])}</p><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p><p class="home-role">{e(p.get("roleSummary",p["context"]))}</p>{project_actions(p,home=True)}</div></article>' for p in selected)+'</div>'+''.join(home_support(p) for p in compact)+'<div class="work-footnote"><span>'+e(h['workFootnote'])+'</span><div class="link-rail">'+''.join(a(x['label'],x['url']) for x in h['workLinks'])+'</div></div></section>'
+work_home='<section class="wrap editorial-section home-work"><div class="section-title"><h2>'+e(h['selectedHeading'])+'</h2>'+a('All projects','projects.html')+'</div><div class="work-links">'+''.join(f'<article class="work-{e(p["id"])}"><div class="work-copy"><p class="small-label">{e(p["category"])} · {e(p["status"])}</p><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p><p class="home-role">{e(p.get("roleSummary",p["context"]))}</p>{project_actions(p,home=True)}</div>{project_preview(p,home=True)}</article>' for p in selected)+'</div>'+''.join(home_support(p) for p in compact)+'<div class="work-footnote"><span>'+e(h['workFootnote'])+'</span><div class="link-rail">'+''.join(a(x['label'],x['url']) for x in h['workLinks'])+'</div></div></section>'
 
 featured_slug=c.get('blog',{}).get('featuredSlug')
 featured=next((p for p in posts if featured_slug and p['slug']==featured_slug),None)
@@ -117,9 +163,11 @@ personal_slug=h.get('personalSlug')
 personal=[p for p in posts if personal_slug and p['slug']==personal_slug and p is not featured]
 personal_home=('<div class="home-personal">'+''.join(post_row(p) for p in personal[:1])+'</div>') if personal else ''
 writing_home='<section class="wrap editorial-section home-writing"><div class="section-title"><h2>'+e(h['writingHeading'])+'</h2>'+a('All writing','blog.html')+'</div>'+(featured_post(featured) if featured else '')+personal_home+'</section>'
-home='<div class="home-opening">'+hero+work_home+playlist_note+'</div>'+writing_home
+recent = activity_panel(compact=True)
+github_home = f'<section class="wrap editorial-section github-home">{recent}</section>' if recent else ''
+home='<div class="home-opening">'+hero+work_home+playlist_note+'</div>'+github_home+writing_home
 
-project_page=page_intro('Projects','Security tools, interactive explanations, and Android maintenance.')+'<nav class="wrap project-jumps" aria-label="On this page"><a href="#work">Work</a><a href="#small-tools">Tools</a><a href="#contributions">Contributions</a></nav><section class="wrap project-stories" id="work" aria-label="Selected projects">'+''.join(project(p) for p in c['projects'])+'</section><section class="wrap editorial-section other-work" id="small-tools"><div class="section-title"><h2>Tools</h2></div>'+''.join(f'<article id="{e(p["id"])}"><h3>{e(p["title"])}</h3><p>{e(p["text"])}</p>{a(p["label"],p["url"])}</article>' for p in c['otherWork'] if p['id'] in ['arch','fuelish'])+'</section><section class="wrap editorial-section" id="contributions"><div class="section-title"><h2>Contributions</h2><p class="section-note">Status last checked · October 2026</p></div>'+contributions()+'</section>'
+project_page=page_intro('Projects','Security tools, interactive explanations, and Android maintenance.')+'<nav class="wrap project-jumps" aria-label="On this page"><a href="#work">Work</a><a href="#small-tools">Tools</a><a href="#contributions">Contributions</a></nav><section class="wrap project-stories" id="work" aria-label="Selected projects">'+''.join(project(p) for p in c['projects'])+'</section><section class="wrap editorial-section other-work" id="small-tools"><div class="section-title"><h2>Tools</h2></div>'+''.join(f'<article id="{e(p["id"])}"><h3>{e(p["title"])}</h3><p>{e(p["text"])}</p>{a(p["label"],p["url"])}</article>' for p in c['otherWork'] if p['id'] in ['arch','fuelish'])+'</section><section class="wrap editorial-section" id="contributions">' + (activity_panel() or '<h2>Contributions</h2>') + '<h3 class="linux-heading">Linux hardware support</h3>'+contributions()+'</section>'
 
 writing_themes=[('workbench','At the workbench','Guides, tools, and project notes.'),('off-the-clock','Off the clock','Music and personal writing.')]
 def theme_posts(key):return [p for p in posts if p['theme']==key]

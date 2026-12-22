@@ -2,16 +2,19 @@
 
 Repository: https://github.com/actuallyaryaman/a4real
 
-GitHub Pages publishes `main` from the repository root, with `www.a4real.org` as its custom domain. The CNAME file preserves that domain for branch publishing.
+## One-time setup
 
-## One-time setup for automatic Markdown builds
+1. Publish the changes including `.github/workflows/pages.yml` and `github-activity.json` to `main`. The old branch-based site remains usable from the checked-in HTML.
+2. In Settings → Pages → Build and deployment, set Source to **GitHub Actions**. Keep the existing custom domain and DNS.
+3. Under Actions → Publish portfolio, run the workflow on main if it hasn't already succeeded. Verify the dates and links on Home and Projects → Contributions. Only `dist/` is deployed. No personal access token or webhook is needed.
 
-1. Open the repository's Settings → Pages. Change Build and deployment → Source to **GitHub Actions**.
-2. In the repository, rename `.github/workflows/pages.yml.example` to `.github/workflows/pages.yml` and commit this to **main**. The template is inactive until renamed. This commit starts the first automated build and publication.
-3. Open Actions → Publish portfolio and check the run. You can also use Run workflow to retry manually.
-4. In Settings → Pages, change Custom domain to `a4real.org` and save if you want the bare domain to be primary. With an Actions source, the Pages setting controls the domain; the CNAME file is not used. Keep CNAME consistent if you later return to branch publishing.
+## Automatic updates
 
-After setup, drop Markdown into `references/blog/workbench/` or `references/blog/off-the-clock/`, commit, and push to **main**. GitHub installs the build dependencies, runs the tests, generates all archives and pages, and publishes only `dist/`. You do not need to build locally before publishing.
+Push Markdown to `references/blog/workbench/` or `references/blog/off-the-clock/` on main. Pages rebuilds on push, manual runs and every six hours at 00:23, 06:23, 12:23 and 18:23 UTC. GitHub can delay scheduled runs or disable them after 60 days without repository activity. Re-enable under Actions if needed.
+
+The build uses the runner's GitHub CLI and built-in token to query public GitHub search. It reads up to 100 results per query. It shows up to six open non-draft PRs (two per repository), three merges and three authored, non-merge commits in your own non-fork repositories (one per repository each). Merges and commits use a 180-day window. Commit search covers indexed default branches. PR dates show latest update or merge. Work on private branches or unpublished local projects isn't collected. Public titles and commit subjects can appear automatically. Exclude any repository by adding its full owner/name to `githubActivity.exclude` in `content.json`.
+
+Local builds use the checked-in dated snapshot. To refresh it, run `python3 github_activity.py` with an authenticated GitHub CLI, then `python3 build.py`. Scheduled runs refresh only the deployed artifact, never commit to Git. If a search fails or is incomplete the workflow stops before deployment, leaving the previous site up. The next scheduled run tries again.
 
 ## DNS at your domain provider
 
