@@ -143,7 +143,7 @@
     }
   ],
   "education": "MSc Cyber Security",
-  "institution": "NTU Singapore",
+  "institution": "NTU Singapore · PwC Singapore",
   "contactHeading": "Say hello.",
   "contactText": "Want to talk about a project, swap Linux notes, or get in touch about an internship? You can reach me here.",
   "email": "mail@a4real.org",
@@ -202,9 +202,9 @@
       "title": "Experience",
       "items": [
         {
-          "title": "NIS Intern",
+          "title": "Network Information Security Intern",
           "organization": "PwC Singapore",
-          "date": "Jan–Present",
+          "date": "Jan 2027 - Present",
           "paragraphs": []
         },
         {
