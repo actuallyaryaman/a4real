@@ -1,29 +1,17 @@
 {
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "open": [
+    {
+      "repo": "MM2-0/Kvaesitso",
+      "ref": "2133",
+      "title": "Keep the music widget’s elapsed time within the track duration",
+      "date": "2026-12-23"
+    },
     {
       "repo": "MM2-0/Kvaesitso",
       "ref": "2132",
       "title": "Exclude locked Private Space apps from frequently used favourites",
       "date": "2026-12-22"
-    },
-    {
-      "repo": "MM2-0/Kvaesitso",
-      "ref": "2130",
-      "title": "Keep custom Quick Action icons after saving",
-      "date": "2026-12-21"
-    },
-    {
-      "repo": "SeineEloquenz/fosswallet",
-      "ref": "836",
-      "title": "Share overlapping pass refreshes and validate downloaded updates",
-      "date": "2026-12-20"
-    },
-    {
-      "repo": "SeineEloquenz/fosswallet",
-      "ref": "835",
-      "title": "Require connectivity, bound retries and retire stale pass updates",
-      "date": "2026-12-20"
     },
     {
       "repo": "vicinaehq/extensions",
@@ -36,6 +24,12 @@
       "ref": "226",
       "title": "Update and rename ASUS Vivobook S15-5506MA.json to ASUS Vivobook S 15…",
       "date": "2026-09-13"
+    },
+    {
+      "repo": "MM2-0/Kvaesitso",
+      "ref": "2130",
+      "title": "Keep custom Quick Action icons after saving",
+      "date": "2026-12-21"
     }
   ],
   "merged": [
