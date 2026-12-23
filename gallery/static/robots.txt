@@ -1,0 +1,29 @@
+# Refuse AI training, search and user-directed retrieval.
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Agent
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Google-Extended
+User-agent: Google-CloudVertexBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+Disallow: /
+
+# Preserve ordinary indexing and professional link previews.
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: LinkedInBot
+Disallow:
+
+# Deny unlisted crawlers by default.
+User-agent: *
+Disallow: /
