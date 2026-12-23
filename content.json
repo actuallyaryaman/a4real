@@ -1,20 +1,19 @@
 {
   "name": "Aryaman Srivastava",
   "title": "Aryaman Srivastava — Systems & Security",
-  "description": "Aryaman Srivastava — MSc Cyber Security at NTU Singapore. Cryptography, threat-hunting tools, Android device maintenance, and UI/UX.",
-  "intro": "I study cybersecurity at NTU Singapore, maintain VoltageOS for the OnePlus 12R / Ace 3, and build security tools and interfaces.",
+  "description": "Aryaman Srivastava — MSc Cyber Security at NTU Singapore, Network Information Security @ PwC. Security tools, open source and writing.",
+  "intro": "I study cybersecurity at NTU Singapore. Network Information Security @ PwC",
   "projects": [
     {
       "id": "trace",
       "title": "TRACE",
       "category": "Agentic threat hunting",
-      "status": "NTU · SE6014 · Team project",
-      "summary": "From an unfamiliar log source to an investigation you can inspect.",
+      "status": "NTU · Team project",
+      "summary": "I built the log validation workflow and designed the investigation interface for our team’s threat-hunting tool.",
       "context": "Python · Elasticsearch · MCP · Schema generation · UI/UX",
       "body": [
-        "TRACE combines log onboarding, agent-assisted investigation, and independent evidence checks.",
-        "My work covers unknown-schema generation, validation and reuse, shared source onboarding, and the UI/UX. The interface follows a recorded SSH case through six stages, with source records, query receipts, and claim checks available to inspect.",
-        "The demo uses synthetic evidence. It supports analyst review; a verified citation is not a guarantee that an agent’s conclusion is correct."
+        "TRACE checks unfamiliar logs before adding them to Elasticsearch. I worked on schema generation and reuse, duplicate detection and the interface for reviewing evidence.",
+        "The recorded SSH investigation uses synthetic data. A citation points to a source but can’t guarantee the conclusion."
       ],
       "url": "https://github.com/ay03/SE6014-Agentic-Threat-Hunting",
       "linkLabel": "Project repository",
@@ -30,7 +29,7 @@
       "homeAlt": "TRACE’s recorded SSH investigation: the 30-failed-logins case, stage one of six, source onboarding and a 35/35 evidence panel.",
       "homeCaption": "Recorded synthetic SSH case · Onboarding and evidence",
       "demoUrl": "https://trace.a4real.org/",
-      "demoLabel": "View recorded demo",
+      "demoLabel": "Recorded demo",
       "detailViewBox": "728 398 520 480",
       "detailAlt": "Detail of TRACE’s recorded interface: onboarding stage, indexed SSH records and source status.",
       "detailCaption": "Interface detail · Recorded synthetic SSH case"
@@ -39,13 +38,12 @@
       "id": "hidden-colouring",
       "title": "The Hidden Colouring",
       "category": "Zero-knowledge proofs",
-      "status": "NTU · SE6003 · Academic project",
+      "status": "NTU · Academic project",
       "summary": "How do you prove you know an answer without giving it away?",
       "context": "Python · SHA-256 commitments · Graph three-colourability",
       "body": [
-        "An interactive guide to zero-knowledge proofs, built around a graph-colouring puzzle. Seal a colouring, challenge one edge, then open just the two answers needed to check it.",
-        "The Python protocol backs the lesson with SHA-256 commitments, public-transcript verification and tamper checks. The Protocol Lab lets visitors inspect messages and test altered openings.",
-        "This is an educational implementation with explicit assumptions, not production cryptography. Tests and empirical results do not prove zero knowledge."
+        "Choose a colouring, challenge an edge and reveal just its two endpoints. The puzzle illustrates how a zero-knowledge proof works.",
+        "I built the Python verifier and tamper tests. The protocol is for teaching, not production use."
       ],
       "url": "https://zk.a4real.org/",
       "linkLabel": "Try the field guide",
@@ -60,7 +58,7 @@
       "homeAlt": "The Hidden Colouring challenge: a six-room graph coloured with three colours beside a field note explaining the rule.",
       "homeCaption": "Challenge view · The public puzzle and the rule",
       "demoUrl": "https://zk.a4real.org/",
-      "demoLabel": "Try the lesson",
+      "demoLabel": "Try the puzzle",
       "detailViewBox": "280 390 560 395",
       "detailAlt": "Detail of the actual Hidden Colouring puzzle, showing six vertices connected by edges and three colours.",
       "detailCaption": "Puzzle detail · From the interactive lesson"
@@ -176,8 +174,7 @@
   ],
   "blog": {
     "heading": "Writing",
-    "intro": "Notes, guides, and a little music.",
-    "featuredSlug": "instructions"
+    "intro": ""
   },
   "resumeSections": [
     {
@@ -188,7 +185,7 @@
           "organization": "Nanyang Technological University, Singapore",
           "date": "Aug 2026 – Present",
           "paragraphs": [
-            "Coursework: Cryptography, Application Security, Security Monitoring and Threat Detection."
+            "Coursework: Application Security, Security Monitoring and Threat Detection, Information Security Management and Cryptography."
           ]
         },
         {
@@ -204,6 +201,12 @@
     {
       "title": "Experience",
       "items": [
+        {
+          "title": "NIS Intern",
+          "organization": "PwC Singapore",
+          "date": "Jan–Present",
+          "paragraphs": []
+        },
         {
           "title": "Data Science Intern",
           "organization": "Directorate General of Hydrocarbons · Ministry of Petroleum and Natural Gas, Government of India",
@@ -308,11 +311,11 @@
           ]
         },
         {
-          "title": "Cloud and tools",
+          "title": "Infrastructure and tools",
           "organization": "",
           "date": "",
           "paragraphs": [
-            "AWS, Linux, Docker, GitHub Actions; Microsoft Office (Excel, Word, PowerPoint)."
+            "AWS, Linux, Docker, Elasticsearch, GitHub Actions, Claude Code and Microsoft Office (Excel, Word, PowerPoint)."
           ]
         },
         {
@@ -320,7 +323,7 @@
           "organization": "",
           "date": "",
           "paragraphs": [
-            "Language-model evaluation, LoRA fine-tuning, experiment design, Python data analysis."
+            "Agentic AI workflows, Model Context Protocol (MCP), LLM evaluation, LoRA fine-tuning and Python data analysis."
           ]
         }
       ]
@@ -339,7 +342,7 @@
       ]
     }
   ],
-  "resumeSource": "references/Aryaman_Srivastava.pdf",
+  "resumeSource": "assets/aryaman-srivastava-resume.pdf",
   "home": {
     "introDetail": "Some days that means cloud security research. Other days, Linux troubleshooting, a new playlist, or a detour into philosophy.",
     "selectedHeading": "Selected work",
@@ -355,20 +358,9 @@
       "trace",
       "hidden-colouring"
     ],
-    "compactIds": [
-      "android"
-    ],
-    "personalSlug": "playlist",
     "greetingLines": [
       "Hi, I’m",
       "Aryaman."
-    ],
-    "workFootnote": "Also",
-    "workLinks": [
-      {
-        "label": "Skopos",
-        "url": "projects.html#skopos"
-      }
     ]
   },
   "contributions": [
@@ -403,7 +395,7 @@
     {
       "id": "fuelish",
       "title": "Fuelish",
-      "text": "A fuel-price web app built with Asvin, using HTML, CSS, JavaScript, and Leaflet.",
+      "text": "Check fuel prices by state and district.",
       "url": "https://github.com/Doofenshmirtz-Evil-Incorp/Fuelish",
       "label": "Repository"
     },
@@ -439,17 +431,13 @@
   ],
   "about": {
     "heading": "About",
-    "intro": "Phones, Linux, and a running playlist.",
+    "intro": "",
     "paragraphs": [
-      "I maintain VoltageOS for the OnePlus 12R / Ace 3. That means a device tree, firmware prerequisites, and installation notes covering both slots, clean and dirty flashes, and the recovery paths when sideloading goes wrong.",
-      "My own machines run Linux. I wrote an Arch setup script for repeatable installs, and a fan-control configuration for the ASUS Vivobook S15 that was merged into nbfc-linux.",
-      "Music runs alongside the rest: playlists I keep adding to, and the Last.fm snapshot on the home page. I’m studying MSc Cyber Security at NTU Singapore, after a BTech and internships in React Native and applied machine learning."
+      "I’m interested in how banks and asset managers secure their cloud infrastructure. At home, I run Linux and self-host services with Docker.",
+      "Two things I’ve wanted my laptop to do without my help: set itself up after a fresh install and pick the right fan settings. That led to an Arch setup script and a contribution to nbfc-linux.",
+      "I also keep a few playlists going."
     ],
     "links": [
-      {
-        "label": "VoltageOS installation guide",
-        "url": "blog-instructions.html"
-      },
       {
         "label": "Arch setup script",
         "url": "blog-arch-setup.html"
@@ -468,7 +456,7 @@
     "mail@a4real.org",
     "asri237@proton.me"
   ],
-  "resumeProfile": "Focused on cybersecurity, with practical experience building threat-hunting log workflows and cryptographic demonstrations. Combines Python implementation and integration testing with language-model research, Linux troubleshooting and clear technical communication to investigate security problems.",
+  "resumeProfile": "",
   "music": {
     "heading": "On rotation",
     "workerUrl": "https://a4real-music.irumeria.workers.dev"
