@@ -13,10 +13,19 @@ def svg(paths):
 icons=[svg(x) for x in ['<path d="M2 12h5l3-9 4 18 3-9h5"/>','<path d="m11 6-6 11h14L13 6"/><circle cx="12" cy="5" r="3" fill="#425265"/><circle cx="5" cy="17" r="3" fill="#425265"/><circle cx="19" cy="17" r="3" fill="#425265"/>','<path d="M3 12q9-14 18 0-9 14-18 0Z"/><circle cx="12" cy="12" r="3"/>','<path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/>','<circle cx="6" cy="6" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6m12-5q0 6-10 6"/>']]
 def row(i,name,note,url):
  return f'<a class="row" href="{escape(url)}"><span class="tile">{icons[i]}</span><span><strong>{escape(name)}</strong><small>{escape(note)}</small></span><span aria-hidden="true">{"↗" if url.startswith("https") else "→"}</span></a>'
+# Keep the cascade in order while avoiding four blocking stylesheet requests.
+from hashlib import sha256
+css = '\n'.join((site/name).read_text() for name in ('fonts.css','base.css','gallery.css','slider.css'))
+(site/'portfolio.css').write_text(css)
+version = sha256(css.encode()).hexdigest()[:12]
 for file in source.glob('*.html'):
  s=Soup(file.read_text(),'html.parser')
- for el in s.select('link[rel=stylesheet]'):el.decompose()
- s.head.append(frag('<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="slider.css">'))
+ for el in s.select('link[rel=stylesheet], link[rel=preload][as=font]'):el.decompose()
+ s.head.append(frag(f'''<link rel="stylesheet" href="portfolio.css?v={version}">
+ <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="display.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="coast.webp" as="image">
+ <script defer src="gallery.js"></script>'''))
  s.select_one('meta[name=theme-color]')['content']='#f5f5ed'
  s.select_one('.author-mark').replace_with(frag('<a class="brand" href="index.html" aria-label="Aryaman Srivastava, home"><svg viewBox="0 0 195 65" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-5 98 32)"><path d="M5 44 Q46 -21 41 11 C38 27 33 46 40 46 M5 33 Q27 26 54 25 M46 41 L55 23 Q53 31 50 36 Q61 20 65 24 Q60 36 68 33 M73 24 C62 50 77 39 88 24 C83 40 73 66 63 55 Q57 47 93 33"/><path d="M106 27 C106 17 88 31 91 39 Q94 44 107 26 Q99 49 115 34 M115 34 L120 24 L114 40 Q136 10 127 36 Q148 12 138 34 Q135 44 149 33 M161 27 C161 17 143 31 146 39 Q149 44 162 26 Q154 49 170 34 L175 24 L169 40 Q192 11 183 34 Q180 43 193 35"/></g></svg></a>'))
  s.nav.select_one('a[href="index.html"]').decompose()
@@ -43,7 +52,6 @@ for file in source.glob('*.html'):
  shell=s.new_tag("div",attrs={"class":"sheet"})
  for el in [s.header,s.main,s.footer]:shell.append(el.extract())
  s.body.append(shell)
- s.body.append(frag('<script src="gallery.js"></script>'))
  if file.name=="index.html":
   script=s.select_one('script[data-source]').extract()
   del script['type']

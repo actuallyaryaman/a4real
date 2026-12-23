@@ -1,8 +1,8 @@
 /* Sliding light pill for the masthead navigation and home view segments. */
 @media(max-width:700px){.segments.slider-ready{position:relative;inset:auto}}
-.masthead nav.slider-ready{position:relative;gap:0;background:#2448470d;padding:4px;border-radius:32px;flex-wrap:nowrap}
-.masthead nav.slider-ready > a[href]{padding:9px clamp(9px,1.1vw,18px);white-space:nowrap}
-@media(max-width:700px){.masthead nav.slider-ready > a[href]{padding:10px 0;flex:auto;text-align:center}}
+.masthead nav{position:relative;gap:0;background:#2448470d;padding:4px;border-radius:32px;flex-wrap:nowrap}
+.masthead nav > a[href]{padding:9px clamp(9px,1.1vw,18px);white-space:nowrap}
+@media(max-width:700px){.masthead nav > a[href]{padding:10px 0;flex:auto;text-align:center}}
 .masthead nav.slider-ready,
 .segments.slider-ready {
 
