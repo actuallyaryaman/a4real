@@ -64,7 +64,13 @@ def collect(config, today, fetch=search):
                 continue
             rows.append(dict(repo=repo, ref=number, title=subject(item['title']),
                              date=(merged or item['updated_at'])[:10]))
-        result[key] = select(rows, 6 if key == 'open' else 3, 2 if key == 'open' else 1)
+        if key == 'open':
+            # Give different repositories priority, then fill unused slots.
+            preferred = select(rows, 6, 2)
+            remaining = [row for row in rows if row not in preferred]
+            result[key] = preferred + select(remaining, 6, 6)[:6-len(preferred)]
+        else:
+            result[key] = select(rows, 3, 1)
 
     rows = []
     for item in fetch('commits', f'{base} user:{account} merge:false author-date:>={since}', 'author-date'):

@@ -33,9 +33,9 @@ class ActivityTests(unittest.TestCase):
                 return [pr(2,merged=True),pr(4,state='closed')]
             return [pr(1),pr(2,merged=True),pr(3,draft=True),pr(4,state='closed'),
                     pr(5,'dev/own'),pr(6,user={'login':'other'}),pr(7),pr(8),
-                    pr(9,html_url='https://example.org/a/b/pull/9')]
+                    pr(10,'another/app'),pr(9,html_url='https://example.org/a/b/pull/9')]
         data = collect(CONFIG, TODAY, fetch)
-        self.assertEqual([r['ref'] for r in data['open']], ['1','7'])
+        self.assertEqual([r['ref'] for r in data['open']], ['1','7','10','8'])
         self.assertEqual([r['ref'] for r in data['merged']], ['2'])
 
     def test_only_latest_owned_public_commit_per_project(self):
