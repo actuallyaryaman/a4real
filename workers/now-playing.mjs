@@ -114,14 +114,15 @@ function titleLines(text) {
   return lines;
 }
 export function renderSVG(data, artwork = null) {
+  const direct = data.source === 'direct';
   const active = data.status === 'playing' && !data.stale;
   const state = active ? 'NOW PLAYING' : data.stale && data.track ? 'LAST SEEN · CACHED' : data.status === 'recent' ? (data.stale ? 'RECENTLY SCROBBLED · CACHED' : 'LAST PLAYED') : data.status === 'empty' ? 'NOTHING SCROBBLED YET' : 'LISTENING UNAVAILABLE';
   const title = data.track?.title || (data.status === 'empty' ? 'A quiet moment.' : 'Between tracks.');
-  const artist = data.track?.artist || 'Music, via Last.fm';
-  const desc = `${state}. ${data.track ? `${title} by ${artist}${data.track.album ? `, from ${data.track.album}` : ''}.` : 'No listening data available.'} Last.fm reports listening activity; scrobbles may be delayed.${data.track?.artworkSource === 'deezer' ? ' Artwork via Deezer.' : ''}`;
+  const artist = data.track?.artist || (direct ? 'Music' : 'Music, via Last.fm');
+  const desc = `${state}. ${data.track ? `${title} by ${artist}${data.track.album ? `, from ${data.track.album}` : ''}.` : 'No listening data available.'} ${direct ? 'Device-reported activity may be delayed.' : 'Last.fm reports listening activity; scrobbles may be delayed.'}${data.track?.artworkSource === 'deezer' ? ' Artwork via Deezer.' : ''}`;
   const lines = titleLines(title);
   const image = artwork && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(artwork) ? `<image x="28" y="62" width="120" height="120" preserveAspectRatio="xMidYMid slice" href="${artwork}"/>` : '<rect x="28" y="62" width="120" height="120" fill="#ddd2bb"/><path d="M47 143V103h14v40m14 15V87h14v71m14-29v-16h14v16" fill="#24645b"/><path d="M28 62h120v120H28z" fill="none" stroke="#b3a991"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-labelledby="title desc"><title id="title">${xml(`On rotation — ${title}`)}</title><desc id="desc">${xml(desc)}</desc><rect width="640" height="220" fill="#e9dfc8"/><path d="M0 2h640" stroke="#f68b69" stroke-width="4"/><g font-family="Arial, Helvetica, sans-serif" fill="#29251f"><text x="28" y="34" font-size="12" font-weight="700" letter-spacing="2">ON ROTATION</text><circle cx="181" cy="68" r="3" fill="${active ? '#24645b' : '#625c50'}"/><text x="194" y="72" font-size="11" letter-spacing="1.1" fill="${active ? '#24645b' : '#625c50'}">${state}</text>${lines.map((line, i) => `<text x="178" y="${109 + i * 32}" font-size="28" font-weight="700">${xml(line)}</text>`).join('')}<text x="178" y="166" font-size="16">${xml(truncate(artist, 25))}</text><text x="178" y="189" font-size="12" fill="#625c50">${xml(truncate(data.track?.album || 'Scrobbled across devices · Last.fm', 34))}</text></g>${image}<path d="M28 205h584" stroke="#b3a991"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-labelledby="title desc"><title id="title">${xml(`On rotation — ${title}`)}</title><desc id="desc">${xml(desc)}</desc><rect width="640" height="220" fill="#e9dfc8"/><path d="M0 2h640" stroke="#f68b69" stroke-width="4"/><g font-family="Arial, Helvetica, sans-serif" fill="#29251f"><text x="28" y="34" font-size="12" font-weight="700" letter-spacing="2">ON ROTATION</text><circle cx="181" cy="68" r="3" fill="${active ? '#24645b' : '#625c50'}"/><text x="194" y="72" font-size="11" letter-spacing="1.1" fill="${active ? '#24645b' : '#625c50'}">${state}</text>${lines.map((line, i) => `<text x="178" y="${109 + i * 32}" font-size="28" font-weight="700">${xml(line)}</text>`).join('')}<text x="178" y="166" font-size="16">${xml(truncate(artist, 25))}</text><text x="178" y="189" font-size="12" fill="#625c50">${xml(truncate(data.track?.album || (direct ? 'Device scrobble' : 'Scrobbled across devices · Last.fm'), 34))}</text></g>${image}<path d="M28 205h584" stroke="#b3a991"/></svg>`;
 }
 async function boundedBody(response, limit) {
   const length = Number(response.headers.get('content-length'));
@@ -150,6 +151,87 @@ function rasterType(bytes) {
   return null;
 }
 function base64(bytes) { let value = ''; for (const byte of bytes) value += String.fromCharCode(byte); return btoa(value); }
+// Single-owner ListenBrainz submission subset. Never persist a raw request.
+const MAX_SUBMISSION = 512 * 1024;
+const WRITE = `INSERT INTO music_state(slot,stamp,expires,title,artist,album)
+ VALUES(?,?,?,?,?,?) ON CONFLICT(slot) DO UPDATE SET
+ stamp=excluded.stamp, expires=excluded.expires, title=excluded.title,
+ artist=excluded.artist, album=excluded.album
+ WHERE excluded.stamp > music_state.stamp`;
+
+async function authenticated(request, secret) {
+  const token = /^token ([!-~]{32,256})$/i.exec(request.headers.get('authorization') || '')?.[1];
+  if (!token || !/^[!-~]{32,256}$/.test(secret || '')) return false;
+  const hash = s => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  const [a,b] = await Promise.all([hash(token),hash(secret)]);
+  if (crypto.subtle.timingSafeEqual) return crypto.subtle.timingSafeEqual(a,b);
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  let diff = 0;
+  for (let i=0;i<x.length;i++) diff |= x[i]^y[i];
+  return diff === 0;
+}
+
+function submission(body, now) {
+  const type = body?.listen_type, rows = body?.payload;
+  if (!['playing_now','single','import'].includes(type) || !Array.isArray(rows) ||
+      !rows.length || rows.length > (type === 'import' ? 1000 : 1)) return null;
+  let newest;
+  for (const item of rows) {
+    const meta = item?.track_metadata;
+    const title = clean(meta?.track_name), artist = clean(meta?.artist_name);
+    if (!title || !artist) return null;
+    const album = clean(meta.release_name);
+    if (type === 'playing_now') {
+      if (item.listened_at != null) return null;
+      const ms = meta.additional_info?.duration_ms;
+      const ttl = Number.isSafeInteger(ms) && ms > 0 ? Math.min(ms,600000) : 90000;
+      return ['playing',now,now+ttl,title,artist,album];
+    }
+    const stamp = item.listened_at * 1000;
+    if (!Number.isSafeInteger(item.listened_at) || stamp < 1033410600000 || stamp > now+30000) return null;
+    if (!newest || stamp > newest[1]) newest = ['recent',stamp,0,title,artist,album];
+  }
+  return newest;
+}
+
+async function ingest(request, env, path, now) {
+  const reply = (body,status=200) => Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+  const validate = path === '/1/validate-token';
+  if (request.method !== (validate?'GET':'POST')) return reply({error:'Method not allowed'},405);
+  if (!env.MUSIC_DB || !env.SCROBBLE_TOKEN) return reply({error:'Disabled'},503);
+  if (!await authenticated(request,env.SCROBBLE_TOKEN)) return reply({valid:false,error:'Unauthorized'},401);
+  if (validate) return reply({valid:true,code:200,message:'Token valid.',user_name:'listener'});
+  if (path === '/1/playing-now/delete') {
+    await env.MUSIC_DB.prepare("DELETE FROM music_state WHERE slot='playing' AND stamp<=?").bind(now).run();
+    return reply({status:'ok'});
+  }
+  if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||'')) return reply({error:'Expected JSON'},415);
+  let row;
+  try {
+    const bytes = await boundedBody(request, MAX_SUBMISSION);
+    row = submission(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),now);
+  } catch (error) {
+    return reply({error:'Invalid submission'},error.message==='Response too large'?413:400);
+  }
+  if (!row) return reply({error:'Invalid listen'},400);
+  await env.MUSIC_DB.prepare(WRITE).bind(...row).run();
+  return reply({status:'ok'});
+}
+
+async function directFeed(db, now) {
+  const row = await db.prepare(`SELECT * FROM music_state
+    WHERE slot='recent' OR expires>?
+    ORDER BY stamp DESC, (slot='playing') DESC LIMIT 1`).bind(now).first();
+  const data = {source:'direct',status:'empty',checkedAt:new Date(now).toISOString(),track:null,stale:false};
+  if (!row) return data;
+  data.status = row.slot;
+  if (row.slot==='playing') data.expiresAt = new Date(row.expires).toISOString();
+  data.track = {title:row.title,artist:row.artist,album:row.album,
+    playedAt:row.slot==='recent'?new Date(row.stamp).toISOString():null,
+    artwork:null,appleMusicMatched:false};
+  return data;
+}
+
 export function createMusicService({ fetchImpl = (...args) => fetch(...args), cache = null, now = () => Date.now(), timeoutMs = 4500, logger = console, artworkFallback = true, appleMusicLookup = true } = {}) {
   const inflight = new Map();
   let lastDiagnostic = '', lastDiagnosticAt = 0;
@@ -332,7 +414,7 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
         const result = await timed(url, 65536, 'application/json', budget);
         return JSON.parse(new TextDecoder().decode(result.bytes));
       }
-      if (track.album && remaining()) {
+      if (env.LASTFM_API_KEY && track.album && remaining()) {
         try {
           const url = new URL(API);
           url.search = new URLSearchParams({ method: 'album.getInfo', artist: track.artist, album: track.album, api_key: env.LASTFM_API_KEY, format: 'json', autocorrect: '1' });
@@ -385,6 +467,10 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
   return {
     async fetch(request, env = {}, ctx) {
       const url = new URL(request.url), svg = url.pathname === '/api/now-playing.svg';
+      if (['/1/validate-token','/1/submit-listens','/1/playing-now/delete'].includes(url.pathname)) {
+        try { return await ingest(request,env,url.pathname,now()); }
+        catch { return Response.json({error:'Service unavailable'},{status:503,headers:{'Cache-Control':'no-store'}}); }
+      }
       if (!svg && url.pathname !== '/api/now-playing') return new Response('Not found', { status: 404 });
       const origin = request.headers.get('Origin');
       const allowed = (env.PORTFOLIO_ORIGINS || DEFAULT_ORIGINS.join(',')).split(',').map(value => value.trim()).filter(value => { try { return new URL(value).origin === value && value.startsWith('https://'); } catch { return false; } });
@@ -401,7 +487,25 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
         return new Response(null, { status: 204, headers });
       }
       if (!['GET', 'HEAD'].includes(request.method)) { headers.set('Allow', 'GET, HEAD, OPTIONS'); return new Response(null, { status: 405, headers }); }
-      let data = await dataFor(request, env, ctx);
+      let data;
+      const direct = !!(env.MUSIC_DB || env.SCROBBLE_TOKEN);
+      if (direct) headers.set('X-Music-Build', BUILD+'-direct-1');
+      if (direct) {
+        try {
+          if (!env.SCROBBLE_TOKEN || !env.MUSIC_DB) throw new Error('Incomplete setup');
+          data = await directFeed(env.MUSIC_DB,now());
+          if (data.track) {
+            data = await warmEnrichment(request,data);
+            const jobs = [];
+            if (appleMusicLookup && !data.track.appleMusicMatched)
+              jobs.push(appleFor(request,data.track).then(v=>Object.assign(data.track,v)));
+            if (artworkFallback && svg)
+              jobs.push(resolveArtwork(request,data.track,{},null).then(v=>Object.assign(data.track,v)));
+            if (svg || !ctx?.waitUntil) await Promise.allSettled(jobs);
+            else ctx.waitUntil(Promise.allSettled(jobs));
+          }
+        } catch { data = {...unavailable(null,now()),source:'direct'}; }
+      } else data = await dataFor(request, env, ctx);
       if (svg && data.enriching) {
         const username = env.LASTFM_USERNAME;
         const base = `${url.origin}/__music-cache/${BUILD}/${encodeURIComponent(username)}`;
@@ -409,6 +513,7 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
       }
       if (data.stale || data.enriching) headers.set('Cache-Control', 'no-cache');
       else if (data.status === 'unavailable') headers.set('Cache-Control', 'public, max-age=30');
+      if (direct) headers.set('Cache-Control','no-store');
       const image = svg && request.method !== 'HEAD' ? await artworkFor(request, data.track?.artwork) : null;
       return new Response(request.method === 'HEAD' ? null : svg ? renderSVG(data, image) : JSON.stringify(data), { headers });
     },

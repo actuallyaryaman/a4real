@@ -31,16 +31,17 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
   card.dataset.musicMounted='true';
   const key='on-rotation:v2:'+endpoint.origin, maxAge=14*86400000;
   const status=get('status'),title=get('track'),artist=get('artist'),art=get('art'),artLink=get('art-link'),titleToggle=get('toggle'),homeWork=card.parentElement?.querySelector('.home-work');
-  let timer,controller,lastGood,lastRequest=0,stopped=false,followups=0,identity='',shownTitle='';
+  let timer,expiryTimer,controller,lastGood,lastRequest=0,stopped=false,followups=0,identity='',shownTitle='';
   function snapshot(data) {
     if (!data || !['playing','recent'].includes(data.status) || !data.track || !Number.isFinite(Date.parse(data.checkedAt))) return null;
     if (Date.now()-Date.parse(data.checkedAt)>maxAge || Date.parse(data.checkedAt)>Date.now()+60000) return null;
     const track={};
     for (const field of ['title','artist','album','playedAt','artwork','artworkSource','appleMusicUrl']) track[field]=text(data.track[field]);
     track.appleMusicMatched=data.track.appleMusicMatched===true;
-    return {status:data.status,checkedAt:data.checkedAt,stale:!!data.stale,enriching:!!data.enriching,track};
+    return {expiresAt:text(data.expiresAt),status:data.status,checkedAt:data.checkedAt,stale:!!data.stale,enriching:!!data.enriching,track};
   }
   function quiet(empty=false) {
+    clearTimeout(expiryTimer);
     card.dataset.state=empty?'empty':'unavailable'; status.textContent=empty?'Nothing yet':'Unavailable';
     title.hidden=true;title.removeAttribute('href');artist.hidden=true;artist.textContent='';
     art.hidden=true;art.removeAttribute('src');artLink.hidden=true;artLink.removeAttribute('href');
@@ -65,8 +66,13 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
     titleToggle.hidden=full<=clamped+1;
   }
   function render(data,stored=false) {
-    const stale=stored || data.stale || Date.now()-Date.parse(data.checkedAt)>180000;
+    clearTimeout(expiryTimer);
+    const expires=Date.parse(data.expiresAt);
+    const stale=stored || (Number.isFinite(expires) && Date.now()>=expires) || data.stale || Date.now()-Date.parse(data.checkedAt)>180000;
     const playing=data.status==='playing' && !stale, track=data.track;
+    if(playing && Number.isFinite(expires)) {
+      expiryTimer=setTimeout(()=>{retain();if(!document.hidden)update();},Math.max(0,expires-Date.now()));
+    }
     card.dataset.state=playing?'playing':'recent';card.dataset.cached=String(!!stale);
     status.textContent=playing?'Now playing':stale && data.status==='playing'?'Last seen':'Last played';
     const name=text(track.title,'Unknown track'), by=text(track.artist,'Unknown artist'), apple=appleURL(track);
@@ -109,6 +115,7 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
           if(!value.track.appleMusicMatched && lastGood.track.appleMusicMatched)for(const field of ['appleMusicUrl','appleMusicMatched'])value.track[field]=lastGood.track[field];
         }
         lastGood=value;render(value);
+        if(value.expiresAt)delay=Math.min(interval,30000);
         if(!value.stale)try{localStorage.setItem(key,JSON.stringify(value));}catch{}
         const next=value.track.artist+'\n'+value.track.title;
         if(next!==identity){identity=next;followups=0;}
@@ -117,7 +124,7 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
     } catch {if(!stopped&&!document.hidden)retain();}
     finally {clearTimeout(timeout);controller=null;schedule(delay);}
   }
-  function visibility(){clearTimeout(timer);if(document.hidden)controller?.abort();else if(Date.now()-lastRequest>=interval)update();else schedule(interval-(Date.now()-lastRequest));}
+  function visibility(){clearTimeout(timer);if(!document.hidden && Date.parse(lastGood?.expiresAt)<=Date.now()){retain();update();return;}if(document.hidden)controller?.abort();else if(Date.now()-lastRequest>=interval)update();else schedule(interval-(Date.now()-lastRequest));}
   function offline(){controller?.abort();retain();}
   function online(){update();}
   document.addEventListener('visibilitychange',visibility);window.addEventListener('offline',offline);window.addEventListener('online',online);
@@ -126,7 +133,7 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
   if(lastGood)render(lastGood,true);
   else {card.dataset.state='loading';status.textContent='Checking';}
   update();
-  const stop=()=>{stopped=true;clearTimeout(timer);controller?.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('resize',onResize);titleToggle.removeEventListener('click',toggleTitle);collapseTitle();art.removeEventListener('load',imageLoaded);art.removeEventListener('error',imageFailed);delete card.dataset.musicMounted;};
+  const stop=()=>{stopped=true;clearTimeout(timer);clearTimeout(expiryTimer);controller?.abort();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('resize',onResize);titleToggle.removeEventListener('click',toggleTitle);collapseTitle();art.removeEventListener('load',imageLoaded);art.removeEventListener('error',imageFailed);delete card.dataset.musicMounted;};
   card._stopMusic=stop;return stop;
 }
 for(const card of document.querySelectorAll('[data-music]'))if(!card.dataset.musicMounted)mountMusic(card);

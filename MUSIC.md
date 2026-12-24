@@ -1,8 +1,29 @@
-# On rotation
+# Cassette listening display
 
-A Last.fm listening note replaces the homepage's After Hours card. The portfolio stays static on GitHub Pages. A standalone Cloudflare Worker supplies public JSON and a matching SVG for the GitHub profile.
+## Direct submissions from Pano
 
-The card preserves the original compact cream margin-note placement, coral top rule, and Barlow/Plex typography, with a small square artwork crop. Album artwork leads, followed by track, artist and album. Its reserved image and text areas keep updates from moving the page. There is no simulated progress bar or playback control. The SVG uses system fonts and embedded raster artwork so it does not depend on remote fonts, artwork URLs, scripts or animation when displayed as an image.
+The portfolio remains static. The existing Worker supports a single-owner subset of the [ListenBrainz protocol](https://listenbrainz.readthedocs.io/en/latest/users/api/core.html). Keep Last.fm enabled separately in Pano if you want to continue recording history there. No public ListenBrainz account is required.
+
+### Activation
+
+1. In Cloudflare Dashboard, open **Storage & databases → D1 SQL database**. Create a dedicated database and run `workers/music.sql` in its Console. D1 provides ordered writes across devices. Review usage limits before enabling.
+2. In **Workers & Pages → a4real-music**, add the D1 binding `MUSIC_DB` for that database. Add `SCROBBLE_TOKEN` as a **Secret** under Settings → Variables and Secrets. Generate a unique random UUID v4 privately for this purpose. Put the same value in Pano only. Never put it in a URL, source file, screenshot or chat.
+3. Deploy `workers/now-playing.mjs` as the complete Worker and publish the rebuilt portfolio with its expiry-aware music client. Keep the existing portfolio origin settings. With both new bindings absent the Worker uses its original Last.fm path. A partial configuration fails closed. Roll back by restoring the prior Worker version and bindings.
+4. In Pano, add a custom ListenBrainz-compatible account. Use `https://a4real-music.irumeria.workers.dev/` as its server root, without `/1`. Enter the token privately and keep TLS verification on. Enable Apple Music as a scrobble source. Repeat on other devices using a compatible client. Only configured devices contribute.
+5. Verify validation returns the local account name `listener`. Play a track, check the public JSON at `/api/now-playing` for `source=direct`, title, artist and expiry. Skip to another track and verify the change, then pause and check expiry. Confirm a completed listen appears after scrobbling. Check both the cassette and `/api/now-playing.svg`. Do not send private tokens to either public read endpoint.
+
+### Accuracy and privacy
+
+- Authenticated requests use the Authorization header with the Token scheme. GET /1/validate-token and POST /1/submit-listens support account setup and submissions. POST /1/playing-now/delete clears the current slot for the entire account. No history, feedback, MBID assignment or per-device stop tracking is provided.
+- A playing_now report starts a temporary display at server receipt. It expires after duration_ms (maximum ten minutes, 90 seconds if absent or invalid). The client can pause or seek without telling the server. Repeated reports can extend the estimate. Untimestamped delayed starts cannot be ordered by device time.
+- Single and import events are ordered by listened_at in Unix seconds. Only the newest scrobble is kept. A newer timestamp takes precedence over a previous live report. Equal timestamps favor the live report. An expired start alone never creates a completed listen. Clocks should be synchronized.
+- The visible website normally polls once per minute and every 30 seconds during direct playback. Browser timers stop live display at expiry. Offline snapshots say Last seen for unconfirmed playback. External SVG proxies may retain older images.
+- D1 contains at most two rows, one playback report and one scrobble. Expired rows are ignored but remain until overwritten or cleared. Provider backups, public image caches, browser snapshots and catalog lookup caches have separate retention. Song metadata is public. Apple receives catalog searches and Deezer may receive artwork queries. No raw request, device ID or submission token is stored in the table.
+- Submissions are limited to 512 KiB and 1,000 items. The public endpoints read D1 on demand. Monitor usage and consider rate limits before high traffic. Rotate the secret and update each client if it leaks.
+
+## Legacy Last.fm configuration
+
+The following notes apply to the original Last.fm service only. Reading recent tracks may require Pro. The gallery now displays the song on the cassette and falls back to playlists.
 
 ## Configure in the browser
 

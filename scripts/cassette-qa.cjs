@@ -36,6 +36,17 @@ for(const width of [320,375,768,1440]){
  assert.equal(got,cached?title:'After Hours')
  }else assert.equal(got,title)
  }
+ // Expiry must stop the reels even if the next fetch fails.
+ if(width===375){
+  await p.route('**/api/now-playing',r=>r.fulfill({json:{status:'playing',checkedAt:new Date().toISOString(),
+    expiresAt:new Date(Date.now()+1200).toISOString(),track:{title:'Timer',artist:'Fixture'}}}),{times:1})
+  status='unavailable'
+  await p.goto('https://preview.test/index.html')
+  await p.waitForSelector('.mixtapes[data-state="playing"]',{timeout:3000})
+  await p.waitForSelector('.mixtapes[data-state="recent"]',{timeout:3500})
+  assert.equal(await p.locator('[data-music-status]').textContent(),'Last seen')
+  assert.equal(await tape.locator('.reel').first().evaluate(el=>getComputedStyle(el).animationName),'none')
+ }
  await p.close()
 }
 }finally{await b.close()}
