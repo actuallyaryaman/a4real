@@ -1,11 +1,14 @@
 import heatmap
-from cassette import collection
+from cassette import cassette
 from pathlib import Path
 from bs4 import BeautifulSoup as Soup
 from html import escape
-import shutil
+import json, shutil
 base=Path(__file__).resolve().parent
 source=site=base.parent/'dist'
+content=json.loads((base.parent/'content.json').read_text())
+bio=escape(content['intro'])
+role=escape(content.get('role','Network Information Security @ PwC'))
 shutil.copytree(base/'static',site,dirs_exist_ok=True)
 def frag(html):return Soup(html,'html.parser')
 def svg(paths):
@@ -29,7 +32,6 @@ for file in source.glob('*.html'):
  <script defer src="gallery.js?v={script_version}"></script>'''))
  s.select_one('meta[name=theme-color]')['content']='#f5f5ed'
  s.select_one('.author-mark').replace_with(frag('<a class="brand" href="index.html" aria-label="Aryaman Srivastava, home"><svg viewBox="0 0 195 65" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-5 98 32)"><path d="M5 44 Q46 -21 41 11 C38 27 33 46 40 46 M5 33 Q27 26 54 25 M46 41 L55 23 Q53 31 50 36 Q61 20 65 24 Q60 36 68 33 M73 24 C62 50 77 39 88 24 C83 40 73 66 63 55 Q57 47 93 33"/><path d="M106 27 C106 17 88 31 91 39 Q94 44 107 26 Q99 49 115 34 M115 34 L120 24 L114 40 Q136 10 127 36 Q148 12 138 34 Q135 44 149 33 M161 27 C161 17 143 31 146 39 Q149 44 162 26 Q154 49 170 34 L175 24 L169 40 Q192 11 183 34 Q180 43 193 35"/></g></svg></a>'))
- s.nav.select_one('a[href="index.html"]').decompose()
  s.nav.append(frag('<a class="open-source" href="projects.html#contributions"><span>Open source</span><span>Code</span></a>'))
  s.footer.select_one('h2').decompose();s.select_one('.footer-bottom').decompose()
  if file.name=='index.html':
@@ -42,7 +44,7 @@ for file in source.glob('*.html'):
   tabs=''.join(f'<a href="{url}" data-view="{i}" aria-current="{"true" if not i else "false"}">{label}</a>' for i,(label,title,url,rows) in enumerate(groups))
   panes=''.join(f'<section class="pane" id="view{i}" {"" if not i else "hidden"}><h2>{title}</h2>{rows}<a class="all" href="{url}">All {["projects","writing","contributions"][i]} →</a></section>' for i,(_,title,url,rows) in enumerate(groups))
   s.main.clear()
-  s.main.append(frag(f'''<div class="wrap welcome-art"><div><h1>Hi, I’m<br>Aryaman.</h1><p>I study cybersecurity at NTU Singapore. I run a homelab, write the occasional <a href="blog.html">Linux guide</a> and make <a href="blog-playlist.html">playlists</a>.</p><p class="role">Network Information Security @ PwC</p><div class="actions"><a class="primary" href="projects.html">See projects →</a><a href="mailto:mail@a4real.org">Email ↗</a></div></div>{collection(source, endpoint=endpoint, state=state, status=status)}</div><div class="wrap library"><div class="segments">{tabs}</div>{panes}</div>'''))
+  s.main.append(frag(f'''<div class="wrap welcome-art"><div><h1>Hi, I’m<br>Aryaman.</h1><p>{bio}</p><p class="role">{role}</p><div class="actions"><a class="primary" href="projects.html">See projects →</a><a href="mailto:mail@a4real.org">Email ↗</a></div></div>{cassette(endpoint=endpoint, state=state, status=status)}</div><div class="wrap library"><div class="segments">{tabs}</div>{panes}</div>'''))
   s.select_one("#view2 h2").insert_after(frag(heatmap.render()))
  shell=s.new_tag("div",attrs={"class":"sheet"})
  for el in [s.header,s.main,s.footer]:shell.append(el.extract())
@@ -50,6 +52,9 @@ for file in source.glob('*.html'):
  if file.name=="index.html":
   script=s.select_one('script[data-source]').extract()
   del script['type']
-  script.string='(()=>{'+script.string.replace('export function mountMusic','function mountMusic')+'})();'
-  s.body.append(script)
+  # Paint the cached tape as soon as the figure is parsed, before deferred navigation.
+  client=script.string.replace('export function mountMusic','function mountMusic')
+  deck=(site/'cassette.js').read_text()
+  script.string='(()=>{'+client+'\n'+deck+'})();'
+  s.select_one('.mixtapes').insert_after(script)
  (site/file.name).write_text(str(s))

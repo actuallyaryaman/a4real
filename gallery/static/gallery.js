@@ -5,46 +5,6 @@ links.forEach(link=>link.onclick=e=>{
  links.forEach(a=>a.setAttribute('aria-current',String(a===link)))
  document.querySelectorAll('.pane').forEach(el=>el.hidden=el.id!=='view'+link.dataset.view)
 })
-const deck=document.querySelector('.mixtapes[data-music]')
-if(deck){
- const playlists=[...deck.querySelectorAll('.mix')]
- const song=playlists[0].cloneNode(true)
- playlists[0].classList.remove('mix-listening')
- song.hidden=true
- song.querySelector('text').textContent='♫'
- deck.insertBefore(song,playlists[0])
- const title=song.querySelector('.mix-title')
- const track=deck.querySelector('[data-music-track]')
- let selected=null
- function fit(){
-  if(song.hidden)return
-  title.classList.remove('is-long')
-  title.classList.toggle('is-long',title.scrollWidth>title.clientWidth+1)
- }
- function show(){
-  const active=!track.hidden && track.href.startsWith('https://music.apple.com/in/')
-  const visible=selected || (active?song:playlists[0])
-  for(const tape of [song,...playlists])tape.hidden=tape!==visible
-  deck.classList.toggle('show-track',visible===song)
-  if(active){
-   song.href=track.href
-   song.title=track.getAttribute('aria-label')
-   song.setAttribute('aria-label',song.title)
-   title.textContent=track.textContent
-   fit()
-  }
- }
- deck.querySelectorAll('figcaption button').forEach((button,i)=>button.onclick=()=>{
-  const options=track.hidden?playlists:[song,...playlists]
-  const index=options.findIndex(t=>!t.hidden)
-  const next=options[(index+(i?1:-1)+options.length)%options.length]
-  selected=next===song?null:next
-  show()
- })
- new MutationObserver(show).observe(track,{childList:true,attributes:true})
- new ResizeObserver(fit).observe(song)
- show()
-}
 const scrollBox=document.querySelector('.cal-scroll')
 if(scrollBox){
  const days=[...scrollBox.querySelectorAll('.days i')], readout=document.querySelector('.cal-foot output')
@@ -100,11 +60,12 @@ if(scrollBox){
  const hrefOf = a => {
   try { return new URL(a.getAttribute('href'), location.href) } catch { return null }
  }
- const visibleLinks = state => state.links.filter(a => {
-  if (a.hidden || !a.getClientRects().length) return false
+ const isVisibleLink = a => {
+  if (!a || a.hidden || !a.getClientRects().length) return false
   const style = getComputedStyle(a)
   return style.display !== 'none' && style.visibility !== 'hidden'
- })
+ }
+ const visibleLinks = state => state.links.filter(isVisibleLink)
  const pickLink = (links, x, y, horizontalOnly) => {
   let best = null
   let bestDistance = Infinity
@@ -118,7 +79,15 @@ if(scrollBox){
   })
   return best
  }
- const activeLink = state => state.links.find(hasCurrent) || null
+ const pageKey = pathname => {
+  const path = pathname || '/'
+  if (!path || path.endsWith('/')) return 'index.html'
+  const file = path.slice(path.lastIndexOf('/') + 1)
+  if (!file) return 'index.html'
+  if (/^(?:blog-[a-z0-9-]+|writing-[a-z0-9-]+)\.html$/i.test(file)) return 'blog.html'
+  return file
+ }
+ const activeLink = state => visibleLinks(state).find(hasCurrent) || null
  const desiredTarget = state => {
   if (state.drag && state.drag.moved && state.drag.target) return state.drag.target
   if (state.hover) return state.hover
@@ -176,13 +145,15 @@ if(scrollBox){
    openSource = candidates.find(a => { const u = hrefOf(a); return u && u.pathname === location.pathname }) || candidates[0] || null
   }
   const openUrl = openSource ? hrefOf(openSource) : null
-  const sharesPath = !!(openUrl && openUrl.origin === location.origin && openUrl.pathname === location.pathname)
-  const atContributions = sharesPath && location.hash === '#contributions'
+  const locationKey = pageKey(location.pathname)
+  const sharesPage = !!(openUrl && openUrl.origin === location.origin && pageKey(openUrl.pathname) === locationKey)
+  const atContributions = sharesPage && location.hash === '#contributions'
+  const openActive = atContributions && isVisibleLink(openSource)
   links.forEach(a => {
    const u = hrefOf(a)
    let current = false
-   if (u && u.origin === location.origin && u.pathname === location.pathname) {
-    current = sharesPath ? (a === openSource ? atContributions : !atContributions) : true
+   if (u && u.origin === location.origin && pageKey(u.pathname) === locationKey) {
+    current = a === openSource ? openActive : !openActive
    }
    if (current) a.setAttribute('aria-current', 'page')
    else if (a.hasAttribute('aria-current')) a.removeAttribute('aria-current')
@@ -372,7 +343,7 @@ if(scrollBox){
    observer.observe(root)
    state.links.forEach(a => observer.observe(a))
   }
-  const onResize = () => refresh(state, true)
+  const onResize = () => { if (isNav) reconcileNav(root); refresh(state, true) }
   window.addEventListener('resize', onResize)
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize).catch(() => {})
 

@@ -407,9 +407,9 @@ test('Apple no-match caches for one day; upstream failures retry after five minu
       if (new URL(url).hostname === 'itunes.apple.com') { calls++; if (fail) throw new Error('down'); return jsonResponse({ results: [] }); }
       return jsonResponse(payload(raw()));
     }, { appleMusicLookup: true });
-    await h.fetch(); h.advance(61000); await h.fetch(); assert.equal(calls, 1);
+    await h.fetch(); h.advance(61000); await h.fetch(); assert.equal(calls, fail ? 1 : 2);
     h.advance(fail ? 301000 : 86400000); const data = await (await h.fetch()).json();
-    assert.equal(calls, 2); assert.equal(data.status, 'recent'); assert.equal(data.track.appleMusicMatched, false);
+    assert.equal(calls, fail ? 2 : 4); assert.equal(data.status, 'recent'); assert.equal(data.track.appleMusicMatched, false);
   }
 });
 test('production JSON returns core metadata while catalog is blocked, then exposes enriched cache', async () => {
@@ -451,7 +451,7 @@ test('stale-while-revalidate instantly retains active last-good data on Last.fm 
 test('SWR refresh replaces an old snapshot and optional lookup coalesces across listeners', async () => {
   let title = 'Old', appleCalls = 0;
   const h = harness(async url => {
-    if (new URL(url).hostname === 'itunes.apple.com') { appleCalls++; await new Promise(resolve => setTimeout(resolve, 10)); return jsonResponse({ results: [appleItem()] }); }
+    if (new URL(url).hostname === 'itunes.apple.com') { appleCalls++; await new Promise(resolve => setTimeout(resolve, 10)); return jsonResponse({ results: [appleItem({ trackName: title })] }); }
     return jsonResponse(payload(raw({ name: title })));
   }, { appleMusicLookup: true });
   await h.fetch(); title = 'Fixture track'; h.advance(61000);
@@ -482,4 +482,23 @@ test('optional Apple lookups coalesce across concurrent listeners', async () => 
   const ctx = backgroundContext();
   await Promise.all([h.fetch(request(), ENV, ctx), h.fetch(request(), { ...ENV, LASTFM_USERNAME: 'other-listener' }, ctx)]);
   assert.equal(calls, 1); release(jsonResponse({ results: [appleItem()] })); await ctx.drain();
+});
+
+test('shared credits require a matching album and unique track ID',()=>{
+  const item=appleItem({artistName:'Fixture artist & Guest'});
+  assert.equal(appleMusicCandidate({results:[item]},fixtureTrack),'https://music.apple.com/in/album/456?i=123');
+  assert.equal(appleMusicCandidate({results:[item,{...item,trackId:124}]},fixtureTrack),null);
+  assert.equal(appleMusicCandidate({results:[item]},{...fixtureTrack,album:'Other'}),null);
+  assert.equal(appleMusicCandidate({results:[item]},{...fixtureTrack,album:''}),null);
+});
+
+test('catalog misses retry by album and inspect songs beyond the first ten',async()=>{
+  const album={wrapperType:'collection',collectionId:456,collectionName:'Fixture album',artistName:'Fixture artist & Guest'};
+  const h=harness(async url=>{
+    const u=new URL(url);
+    if(u.hostname!=='itunes.apple.com')return jsonResponse(payload(raw()));
+    if(u.pathname==='/lookup')return jsonResponse({results:[...Array(12).fill(album),appleItem({artistName:album.artistName})]});
+    return jsonResponse({results:u.searchParams.get('entity')==='album'?[album]:[]});
+  },{appleMusicLookup:true});
+  assert.equal((await (await h.fetch()).json()).track.appleMusicUrl,'https://music.apple.com/in/album/456?i=123');
 });

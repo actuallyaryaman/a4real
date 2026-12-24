@@ -76,3 +76,27 @@ test('unsorted offline batch selects latest without claiming it is playing', asy
   assert.equal(data.status,'recent');
   assert.equal(data.track.title,'newest');
 });
+
+test('direct feed resolves a shared artist credit via album without blocking first paint',async()=>{
+  const {env,send}=setup();
+  await send('playing_now',[{track_metadata:{track_name:'SARDI',artist_name:'Yashraj',release_name:'MAYANAGRI'}}]);
+  const album={collectionId:6828409231,collectionName:'MAYANAGRI',artistName:'Yashraj & Dropped Out',wrapperType:'collection'};
+  const song={...album,wrapperType:'track',kind:'song',artistName:'Yashraj, Dropped Out & Faizan',trackName:'SARDI',trackId:6828409416};
+  const entries=new Map(),jobs=[],urls=[];
+  const service=createMusicService({now:()=>1800000000000,
+    cache:{match:k=>entries.get(k)?.clone(),put:(k,v)=>entries.set(k,v)},
+    fetchImpl:async url=>{
+      const u=new URL(url);
+      urls.push(u);
+      return Response.json({results:u.pathname==='/lookup'?[album,song]:u.searchParams.get('entity')==='album'?[album]:[]});
+    }});
+  const read=async()=> (await service.fetch(new Request('https://example.org/api/now-playing'),env,{waitUntil:p=>jobs.push(p)})).json();
+  assert.equal((await read()).enriching,true);
+  await Promise.all(jobs);
+  const result=await read();
+  assert.equal(result.enriching,false);
+  assert.equal(result.track.appleMusicUrl,'https://music.apple.com/in/album/6828409231?i=6828409416');
+  assert.equal(urls.length,2);
+  assert.ok(urls.every(u=>u.origin==='https://itunes.apple.com'&&u.searchParams.get('country')==='in'));
+  assert.equal(urls[1].searchParams.get('id'),'6828409231');
+});

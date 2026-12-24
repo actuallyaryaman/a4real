@@ -146,14 +146,14 @@ if worker_url:
     if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('','/'):
         raise ValueError('music.workerUrl must be an HTTPS origin without a path or credentials')
 music_endpoint=worker_url+'/api/now-playing' if worker_url else ''
-hero=f'''<section class="wrap welcome" aria-labelledby="name"><div class="welcome-copy"><h1 id="name">{e(h['greetingLines'][0])}<br><span>{e(h['greetingLines'][1])}</span></h1><p class="welcome-intro">{e(c['intro'])}</p><div class="lead-actions">{a(h['workLabel'],'projects.html','text-link primary-link')}{a(h['resumeLabel'],resume)}</div></div></section>'''
+hero=f'''<section class="wrap welcome" aria-labelledby="name"><div class="welcome-copy"><h1 id="name">{e(h['greetingLines'][0])}<br><span>{e(h['greetingLines'][1])}</span></h1><p class="welcome-intro">{e(c['intro'])}</p><p class="role">{e(c.get('role','Network Information Security @ PwC'))}</p><div class="lead-actions">{a(h['workLabel'],'projects.html','text-link primary-link')}{a(h['resumeLabel'],resume)}</div></div></section>'''
 playlist_note=f'''<aside class="music-card" aria-labelledby="music-heading" data-music data-endpoint="{e(music_endpoint)}" data-state="{'loading' if music_endpoint else 'unavailable'}"><h2 class="music-heading" id="music-heading">Listening</h2><div class="music-cover"><svg class="music-placeholder" viewBox="0 0 160 160" aria-hidden="true"><path d="M27 111V63h22v48m20 21V29h22v103m20-42V70h22v20" fill="currentColor"/><path d="M8 8h144v144H8z" fill="none" stroke="currentColor" stroke-width="1"/></svg><a data-music-art-link hidden aria-label="Find track on Apple Music"><img data-music-art width="196" height="196" alt="" hidden referrerpolicy="no-referrer" decoding="async"></a></div><div class="music-info"><p class="music-status"><span class="music-indicator" aria-hidden="true"></span><span data-music-status aria-live="polite" aria-atomic="true">{'Listening' if music_endpoint else 'Unavailable'}</span></p><h3 class="music-title" id="music-title-text"><a data-music-track hidden></a></h3><button class="music-title-toggle" type="button" data-music-toggle aria-expanded="false" aria-controls="music-title-text" hidden>Full title</button><p class="music-artist" data-music-artist hidden></p></div><a class="music-playlist" href="blog-playlist.html">Playlist</a></aside>'''
 project_by_id={p['id']:p for p in c['projects']}
 selected=[project_by_id[id] for id in h['selectedIds'] if id in project_by_id]
 work_home='<section class="wrap editorial-section home-work"><div class="section-title"><h2>'+e(h['selectedHeading'])+'</h2>'+a('View all','projects.html')+'</div><div class="work-links">'+''.join(f'<article class="work-{e(p["id"])}"><div class="work-copy"><h3><a href="projects.html#{e(p["id"])}">{e(p["title"])}</a></h3><p>{e(p["summary"])}</p>{project_actions(p,home=True)}</div>{project_preview(p,home=True)}</article>' for p in selected)+'</div></section>'
 
 def writing_link(key,label):
-    post=next((post for post in posts if post['theme']==key),None)
+    post=next((post for post in posts if post['theme']==key and post['slug']!='playlist'),None)
     if not post:return ''
     return f'<a class="writing-pick" href="blog-{e(post["slug"])}.html"><span>{label}</span><strong>{e(post["title"])}</strong><span aria-hidden="true">→</span></a>'
 
@@ -162,7 +162,7 @@ recent = activity_panel(compact=True)
 github_home = f'<section class="wrap editorial-section github-home">{recent}</section>' if recent else ''
 home='<div class="home-opening">'+hero+work_home+playlist_note+'</div>'+github_home+writing_home
 
-project_page=page_intro('Projects','')+'<nav class="wrap project-jumps" aria-label="On this page"><a href="#work">Work</a><a href="#small-tools">Tools</a><a href="#contributions">Contributions</a></nav><section class="wrap project-stories" id="work" aria-label="Selected projects">'+''.join(project(p) for p in c['projects'])+'</section><section class="wrap editorial-section other-work" id="small-tools"><div class="section-title"><h2>Tools</h2></div>'+''.join(f'<article id="{e(p["id"])}"><h3>{e(p["title"])}</h3><p>{e(p["text"])}</p>{a(p["label"],p["url"])}</article>' for p in c['otherWork'] if p['id'] in ['arch','fuelish'])+'</section><section class="wrap editorial-section" id="contributions">' + (activity_panel() or '<h2>Contributions</h2>') + '<details class="linux-heading"><summary>Linux hardware support</summary>'+contributions()+'</details></section>'
+project_page=page_intro('Projects','')+'<nav class="wrap project-jumps" aria-label="On this page"><a href="#work">Work</a><a href="#small-tools">Tools</a><a href="#contributions">Open source</a></nav><section class="wrap project-stories" id="work" aria-label="Selected projects">'+''.join(project(p) for p in c['projects'])+'</section><section class="wrap editorial-section other-work" id="small-tools"><div class="section-title"><h2>Tools</h2></div>'+''.join(f'<article id="{e(p["id"])}"><h3>{e(p["title"])}</h3><p>{e(p["text"])}</p>{a(p["label"],p["url"])}</article>' for p in c['otherWork'] if p['id'] in ['arch','fuelish'])+'</section><section class="wrap editorial-section" id="contributions">' + (activity_panel() or '<h2>Contributions</h2>') + '<details class="linux-heading"><summary>Linux hardware support</summary>'+contributions()+'</details></section>'
 
 writing_themes=[('workbench','At the workbench','Guides, tools, and project notes.'),('off-the-clock','Off the clock','Music and personal writing.')]
 def theme_posts(key):return [p for p in posts if p['theme']==key]
@@ -189,12 +189,10 @@ for key,label,description in writing_themes:
     category=page_intro(label,description)+'<div class="wrap category-back">'+a('All writing','blog.html')+'</div><section class="wrap writing-index" aria-label="'+e(label)+'">'+(''.join(post_row(p) for p in theme_posts(key)) or '<p>No notes here yet.</p>')+'</section>'
     pages[theme_url(key)]=(label,category,description)
 for post in posts:
-    headings=re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',post['html'],re.S)
-    toc='<aside class="article-index"><p>In this article</p><nav aria-label="Article contents">'+''.join(f'<a href="#{e(id)}">{html.unescape(re.sub("<[^>]+>","",title))}</a>' for id,title in headings)+'</nav></aside>' if headings else ''
     hero_image=''
     if post['hero']:
         img=post['hero'];hero_image=f'<figure class="article-hero"><img src="{e(img["src"])}" width="{img["width"]}" height="{img["height"]}" alt="{e(img["alt"])}"></figure>'
-    article=f'''<header class="wrap article-header">{a('All writing','blog.html')}<p class="article-meta">{post_date(post)}<span>{post['minutes']} min read</span><span>{e(' / '.join(post['tags']))}</span></p><h1>{article_title(post['title'])}</h1><p class="article-description">{e(post['description'])}</p><p class="article-author">By {e(c['name'])}</p></header>{hero_image}<div class="wrap article-layout{' article-no-index' if not headings else ''}">{toc}<article class="article-prose">{post['html']}<div class="article-end">{a('Back to all writing','blog.html')}</div></article></div>'''
+    article=f'''<header class="wrap article-header">{a('All writing','blog.html')}<p class="article-meta">{post_date(post)}<span>{post['minutes']} min read</span><span>{e(' / '.join(post['tags']))}</span></p><h1>{article_title(post['title'])}</h1><p class="article-description">{e(post['description'])}</p><p class="article-author">By {e(c['name'])}</p></header>{hero_image}<div class="wrap article-layout"><article class="article-prose">{post['html']}<div class="article-end">{a('Back to all writing','blog.html')}</div></article></div>'''
     pages[f'blog-{post["slug"]}.html']=(post['title'],article,post['description'])
 
 out=ROOT/'dist';out.mkdir(exist_ok=True)

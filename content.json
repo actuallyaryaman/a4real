@@ -2,7 +2,8 @@
   "name": "Aryaman Srivastava",
   "title": "Aryaman Srivastava — Systems & Security",
   "description": "Aryaman Srivastava — MSc Cyber Security at NTU Singapore, Network Information Security @ PwC. Security tools, open source and writing.",
-  "intro": "I study cybersecurity at NTU Singapore. Network Information Security @ PwC",
+  "intro": "I’m studying cybersecurity at NTU Singapore. I build tools for investigating security logs and write about what I learn running Linux at home.",
+  "role": "Network Information Security @ PwC",
   "projects": [
     {
       "id": "trace",
@@ -344,13 +345,13 @@
   ],
   "resumeSource": "assets/aryaman-srivastava-resume.pdf",
   "home": {
-    "introDetail": "Some days that means cloud security research. Other days, Linux troubleshooting, a new playlist, or a detour into philosophy.",
+    "introDetail": "",
     "selectedHeading": "Selected work",
     "experienceHeading": "A little background",
     "writingHeading": "Writing",
     "aboutHeading": "A bit about me",
-    "about": "I like working close to the system: maintaining Android ROMs, contributing Linux fixes, and looking after my own infrastructure. Studying security gives me another way to think about those same systems.",
-    "aboutSecond": "Before NTU, I worked on React Native components at the National e-Governance Division and fine-tuned language models at the Directorate General of Hydrocarbons. These days, I’m interested in AI security, cloud security, and GRC.",
+    "about": "I studied computer science at VIT and spent three years on the Linux User Group committee.",
+    "aboutSecond": "Now I’m at NTU for my MSc in Cyber Security, and I keep a few playlists going.",
     "workLabel": "See projects",
     "resumeLabel": "Resume",
     "greeting": "Hi, I’m Aryaman.",
@@ -433,9 +434,11 @@
     "heading": "About",
     "intro": "",
     "paragraphs": [
-      "I’m interested in how banks and asset managers secure their cloud infrastructure. At home, I run Linux and self-host services with Docker.",
-      "Two things I’ve wanted my laptop to do without my help: set itself up after a fresh install and pick the right fan settings. That led to an Arch setup script and a contribution to nbfc-linux.",
-      "I also keep a few playlists going."
+      "I'm Aryaman. I'm currently pursuing my Master's in Cyber Security at NTU Singapore, with a particular interest in security engineering and cloud infrastructure.",
+      "A good chunk of my personal projects can be traced back to some variation of “surely there's a better way to do this.” Occasionally, there is. Sometimes, there's a perfectly good reason nobody's done it yet.",
+      "I'm a big fan of open-source software, running things locally and having an unreasonable amount of control over the devices I paid for. I also have a fairly liberal interpretation of what constitutes a necessary feature.",
+      "Lately, I've been experimenting with AI agents, how much autonomy I can reasonably give them and how little of my data I need to give away in the process.",
+      "I watch a lot of films, have some very strong opinions on them and am always up for a good recommendation. The recommendation will, of course, be subject to scrutiny."
     ],
     "links": [
       {

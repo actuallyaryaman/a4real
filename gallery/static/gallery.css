@@ -86,14 +86,10 @@ h1,h2,h3,.pane h2,.opening h1,.row strong,.welcome-art h1{font-family:var(--head
 .mix-artist{max-width:100%;font-size:14px;line-height:1.35;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .music-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .music-sr [data-music-toggle]{display:none!important}
-.mixtapes figcaption{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:14px;color:var(--text)}
-.mixtapes figcaption button{width:44px;height:44px;font-size:20px;border-radius:50%;border:1px solid var(--line);background:#fff5}
-.mixtapes figcaption button:hover{background:white}
-.mixtapes figcaption a{min-height:44px;display:inline-flex;align-items:center}
 @keyframes reel-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){.mixtapes[data-state=playing] .mix-listening .reel{animation:reel-turn 13s linear infinite}}
 @media(prefers-reduced-motion:reduce){.reel{animation:none!important}}
-@media(max-width:700px){.welcome-art>div>p{margin-inline:auto}.welcome-art .role{margin-inline:auto;font-size:13px}.welcome-art .mixtapes{width:85%;padding:5px 0 0}.mix-now{margin-top:22px;min-height:44px}.mix-artist{font-size:13px}.mixtapes figcaption{margin-top:12px;gap:12px}}
+@media(max-width:700px){.welcome-art>div>p{margin-inline:auto}.welcome-art .role{margin-inline:auto;font-size:13px}.welcome-art .mixtapes{width:85%;padding:5px 0 0}.mix-now{margin-top:22px;min-height:44px}.mix-artist{font-size:13px}}
 .calendar{font-size:14px;margin:26px 0;color:var(--muted)}
 .cal-head,.cal-foot,.scale{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
 .cal-head a{font-weight:500;color:var(--text)}
@@ -132,17 +128,26 @@ h1,h2,h3,.pane h2,.opening h1,.row strong,.welcome-art h1{font-family:var(--head
  .resume-emails a{font-size:13px}
 }
 
-.mixtapes figcaption{margin-top:clamp(20px,3vw,34px);display:grid;grid-template-columns:44px minmax(0,210px) 44px;gap:8px;min-height:46px}
-.mixtapes figcaption a{justify-content:center}
-.mix-now{margin:0;min-width:0;justify-content:center}
+.mix-now{margin:clamp(20px,3vw,34px) auto 0;min-width:0;justify-content:center;flex-direction:row;gap:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mix-now .mix-status{flex:none;font-size:12px;line-height:1.25;letter-spacing:0;gap:5px}
+.mix-now .mix-artist{min-width:0;font-size:13px;line-height:1.25}
+.mix-now .mix-dot{width:5px;height:5px;box-shadow:none}
+.mix-now .mix-status::after{content:"";height:12px;width:1px;background:var(--line);margin-left:2px}
 .mix-now p{margin:0}
-.mixtapes:not(.show-track) .mix-now,.mixtapes.show-track figcaption a{display:none}
 
 /* Typography audit: keep display/body faces on their real weights without changing responsive sizes. */
-.mix-status,.cal-head a,.primary,.resume-fold summary{font-family:var(--headline);font-weight:var(--weight)}
 .primary{letter-spacing:-.01em}
 .resume-fold summary{font-size:21px;line-height:1.25;letter-spacing:-.02em}
-.mixtapes figcaption button{font-family:var(--body);font-weight:400;line-height:1;letter-spacing:0}
 figcaption .text-link{font-size:inherit}
-.mixtapes figcaption a{color:var(--link);text-decoration:underline;text-decoration-color:var(--line)}
 code,pre,kbd,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Mobile masthead: five primary links keep 44px targets; Open source stays available from Projects. */
+@media(max-width:740px){
+ .masthead nav > a.open-source{display:none}
+}
+@media(max-width:700px){
+ .masthead nav{font-size:clamp(13px,4vw,14px)}
+ .masthead nav > a[href]:not(.open-source){min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
+}
+.cal-head a,.primary,.resume-fold summary{font-family:var(--headline);font-weight:var(--weight)}
+.mix:not([href]){cursor:default}

@@ -64,16 +64,26 @@ export function albumArtworkCandidates(payload, track) {
 export function appleMusicSearch(track) {
   return `https://music.apple.com/in/search?${new URLSearchParams({ term: `${track.artist} ${track.title}` })}`;
 }
+// Apple India sometimes omits these releases from search. Revalidate the
+// track against the catalog before linking, even for known album IDs.
+const albumHints = new Map([['yashraj/mayanagri', 6828409231]]);
+function credited(name, artist) {
+  const target = matchingLabel(artist);
+  return !!target && [name, ...clean(name).split(/, | & /)].some(part => matchingLabel(part) === target);
+}
 export function appleMusicCandidate(payload, track) {
   if (!Array.isArray(payload?.results) || track.title === 'Unknown track' || track.artist === 'Unknown artist') return null;
-  const matches = payload.results.slice(0, 10).filter(item =>
+  const album = matchingLabel(track.album);
+  const matches = payload.results.filter(item =>
     item?.kind === 'song' && matchingLabel(item.trackName) === matchingLabel(track.title) &&
-    matchingLabel(item.artistName) === matchingLabel(track.artist) &&
+    (album ? matchingLabel(item.collectionName) === album && credited(item.artistName, track.artist)
+           : matchingLabel(item.artistName) === matchingLabel(track.artist)) &&
     Number.isSafeInteger(item.trackId) && item.trackId > 0 &&
     Number.isSafeInteger(item.collectionId) && item.collectionId > 0
-  ).sort((a, b) => Number(matchingLabel(b.collectionName) === matchingLabel(track.album)) - Number(matchingLabel(a.collectionName) === matchingLabel(track.album)));
+  );
+  if (new Set(matches.map(item => item.trackId)).size !== 1) return null;
   const found = matches[0];
-  return found ? `https://music.apple.com/in/album/${found.collectionId}?i=${found.trackId}` : null;
+  return `https://music.apple.com/in/album/${found.collectionId}?i=${found.trackId}`;
 }
 function profile(username) { return `https://www.last.fm/user/${encodeURIComponent(username)}`; }
 function unavailable(username, now) {
@@ -265,7 +275,7 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
   }
   const identity = track => encodeURIComponent(JSON.stringify([track.artist, track.title, track.album].map(matchingLabel)));
   const coverKey = (request, track) => `${new URL(request.url).origin}/__music-cover-lookup/${BUILD}/${identity(track)}`;
-  const appleKey = (request, track) => `${new URL(request.url).origin}/__music-apple/${BUILD}/${identity(track)}`;
+  const appleKey = (request, track) => `${new URL(request.url).origin}/__music-apple-v2/${BUILD}/${identity(track)}`;
   async function cachedJSON(key) { try { return await (await match(key))?.json(); } catch { return null; } }
   async function lastGood(base) {
     const previous = await cachedJSON(base + '/stale');
@@ -280,12 +290,35 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
       let value = { appleMusicUrl: appleMusicSearch(track), appleMusicMatched: false }, ttl = 86400;
       try {
         if (track.title !== 'Unknown track' && track.artist !== 'Unknown artist') {
-          const url = new URL('https://itunes.apple.com/search');
-          url.search = new URLSearchParams({ term: `${track.artist} ${track.title}`, entity: 'song', media: 'music', country: 'in', limit: '10' });
-          const result = await timed(url.href, 131072, 'application/json', Math.min(timeoutMs, 2000));
-          const payload = JSON.parse(new TextDecoder().decode(result.bytes));
-          if (!Array.isArray(payload?.results)) throw new Error('Invalid catalog');
-          const matched = appleMusicCandidate(payload, track);
+          async function catalog(path, params) {
+            const url = new URL(path, 'https://itunes.apple.com');
+            url.search = new URLSearchParams(params);
+            const result = await timed(url.href, 131072, 'application/json', Math.min(timeoutMs, 2000));
+            const payload = JSON.parse(new TextDecoder().decode(result.bytes));
+            if (!Array.isArray(payload?.results)) throw new Error('Invalid catalog');
+            return payload;
+          }
+          const songs = await catalog('/search', { term: `${track.artist} ${track.title}`, entity: 'song', media: 'music', country: 'in', limit: '10' });
+          let matched = appleMusicCandidate(songs, track);
+          // Some collaborations are indexed under the album's full credits.
+          if (!matched && matchingLabel(track.album)) {
+            const hint = albumHints.get(`${matchingLabel(track.artist)}/${matchingLabel(track.album)}`);
+            const ids = new Set();
+            if (hint) ids.add(hint);
+            else {
+              const albums = await catalog('/search', { term: track.album, country: 'in', entity: 'album', limit: '10' });
+              for (const a of albums.results) {
+                if (a?.wrapperType === 'collection' && Number.isSafeInteger(a.collectionId) && a.collectionId > 0 &&
+                    matchingLabel(a.collectionName) === matchingLabel(track.album) && credited(a.artistName, track.artist))
+                  ids.add(a.collectionId);
+              }
+            }
+            if (ids.size === 1) {
+              const [id] = ids;
+              const album = await catalog('/lookup', { id, country: 'in', entity: 'song' });
+              matched = appleMusicCandidate({ results: album.results.filter(a => a?.collectionId === id) }, track);
+            }
+          }
           if (matched) { value = { appleMusicUrl: matched, appleMusicMatched: true }; ttl = 2592000; }
         }
       } catch { ttl = 300; }
@@ -297,7 +330,11 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
   async function warmEnrichment(request, data) {
     if (!data.track) return data;
     const copy = structuredClone(data);
-    if (appleMusicLookup) Object.assign(copy.track, await cachedJSON(appleKey(request, copy.track)) || { appleMusicUrl: appleMusicSearch(copy.track), appleMusicMatched: false });
+    if (appleMusicLookup) {
+      const cached = await cachedJSON(appleKey(request, copy.track));
+      if (copy.source === 'direct') copy.enriching = !cached;
+      Object.assign(copy.track, cached || { appleMusicUrl: appleMusicSearch(copy.track), appleMusicMatched: false });
+    }
     if (artworkFallback) {
       const cover = await cachedJSON(coverKey(request, copy.track));
       if (cover) Object.assign(copy.track, cover);
@@ -501,7 +538,7 @@ export function createMusicService({ fetchImpl = (...args) => fetch(...args), ca
               jobs.push(appleFor(request,data.track).then(v=>Object.assign(data.track,v)));
             if (artworkFallback && svg)
               jobs.push(resolveArtwork(request,data.track,{},null).then(v=>Object.assign(data.track,v)));
-            if (svg || !ctx?.waitUntil) await Promise.allSettled(jobs);
+            if (svg || !ctx?.waitUntil) { await Promise.allSettled(jobs); data.enriching = false; }
             else ctx.waitUntil(Promise.allSettled(jobs));
           }
         } catch { data = {...unavailable(null,now()),source:'direct'}; }
