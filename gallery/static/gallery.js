@@ -5,17 +5,46 @@ links.forEach(link=>link.onclick=e=>{
  links.forEach(a=>a.setAttribute('aria-current',String(a===link)))
  document.querySelectorAll('.pane').forEach(el=>el.hidden=el.id!=='view'+link.dataset.view)
 })
-const type=new URLSearchParams(location.search).get('type')
-if(['plex','cantarell'].includes(type)){
- document.documentElement.dataset.type=type
- document.querySelectorAll('a[href*=".html"]').forEach(a=>{const u=new URL(a.href);if(u.origin===location.origin){u.searchParams.set('type',type);a.href=u.href}})
+const deck=document.querySelector('.mixtapes[data-music]')
+if(deck){
+ const playlists=[...deck.querySelectorAll('.mix')]
+ const song=playlists[0].cloneNode(true)
+ playlists[0].classList.remove('mix-listening')
+ song.hidden=true
+ song.querySelector('text').textContent='♫'
+ deck.insertBefore(song,playlists[0])
+ const title=song.querySelector('.mix-title')
+ const track=deck.querySelector('[data-music-track]')
+ let selected=null
+ function fit(){
+  if(song.hidden)return
+  title.classList.remove('is-long')
+  title.classList.toggle('is-long',title.scrollWidth>title.clientWidth+1)
+ }
+ function show(){
+  const active=!track.hidden && track.href.startsWith('https://music.apple.com/in/')
+  const visible=selected || (active?song:playlists[0])
+  for(const tape of [song,...playlists])tape.hidden=tape!==visible
+  deck.classList.toggle('show-track',visible===song)
+  if(active){
+   song.href=track.href
+   song.title=track.getAttribute('aria-label')
+   song.setAttribute('aria-label',song.title)
+   title.textContent=track.textContent
+   fit()
+  }
+ }
+ deck.querySelectorAll('figcaption button').forEach((button,i)=>button.onclick=()=>{
+  const options=track.hidden?playlists:[song,...playlists]
+  const index=options.findIndex(t=>!t.hidden)
+  const next=options[(index+(i?1:-1)+options.length)%options.length]
+  selected=next===song?null:next
+  show()
+ })
+ new MutationObserver(show).observe(track,{childList:true,attributes:true})
+ new ResizeObserver(fit).observe(song)
+ show()
 }
-const tapes=[...document.querySelectorAll('.mix')]
-let current=0
-document.querySelectorAll('.mixtapes button').forEach((button,i)=>button.onclick=()=>{
- current=(current+(i?1:-1)+tapes.length)%tapes.length
- tapes.forEach((t,j)=>t.hidden=current!==j)
-})
 const scrollBox=document.querySelector('.cal-scroll')
 if(scrollBox){
  const days=[...scrollBox.querySelectorAll('.days i')], readout=document.querySelector('.cal-foot output')
