@@ -1,0 +1,47 @@
+:root[data-mode=dark]{
+ color-scheme:dark;
+ --base:#0d172a;--text:#f4f3ec;--muted:#becde0;--link:#9ee4da;
+ --line:#c1d4fc33;--well:#080f1e80;--shadow:#0309196b;
+ --glass:#16253bcd;--glint:#c6d9ff34;--top:#263954;--bottom:#17263d
+}
+[data-mode=dark] body{background:var(--base)}
+[data-mode=dark] body:before{background:#102443 url(nocturne.webp) 22% center/cover no-repeat;filter:none}
+[data-mode=dark] .sheet{
+ background:linear-gradient(155deg,#0e1735bf,#0a1928d9 68%,#081825d1);
+ border-color:#c2d4ff42;box-shadow:inset 0 1px #dbeaff17,0 22px 70px #02081369;
+ backdrop-filter:blur(10px)
+}
+[data-mode=dark] :is(.library,.case-study:has(figure),.about-links,.resume-layout aside,.theme-section,.writing-index){
+ background:#16263baf;border-color:#bfd6ff26;
+ box-shadow:inset 0 1px #c9ddff0a,0 12px 35px #04091726
+}
+[data-mode=dark] .brand{color:#ffe6af}
+[data-mode=dark] .primary{background:#f6dfae;color:#172033;box-shadow:inset 0 1px #fff6d6,0 3px 10px #050b1926}
+[data-mode=dark] .primary:hover{background:#fff1d3;color:#101b2a}
+[data-mode=dark] :is(.masthead nav,.segments){background:#070f22a8;box-shadow:inset 0 0 0 1px #cadcff1a}
+[data-mode=dark] .masthead nav:not(.slider-ready)>a[aria-current=page],
+[data-mode=dark] .slider-ready .slider-pill,
+[data-mode=dark] .segments:not(.slider-ready) a[aria-current=true]{
+ background:#334865;box-shadow:inset 0 1px #cedfff38,0 2px 5px #030c1c45;border-color:transparent
+}
+[data-mode=dark] .tile{color:var(--link)}
+[data-mode=dark] .tile svg [fill^="#"]{fill:var(--link)}
+[data-mode=dark] .mix{filter:drop-shadow(0 15px 14px #03081985) drop-shadow(0 -1px 0 #accdfa4d)}
+[data-mode=dark] .mixtapes[data-state=playing] .mix-dot{background:#85e5c8;box-shadow:0 0 0 3px #85e5c815}
+[data-mode=dark] .calendar i{background:#2c4056}
+[data-mode=dark] .calendar .heat-1{background:#286261}
+[data-mode=dark] .calendar .heat-2{background:#38958b}
+[data-mode=dark] .calendar .heat-3{background:#77cdb5}
+[data-mode=dark] .calendar .heat-4{background:#c1efca}
+[data-mode=dark] .calendar i.chosen{outline-color:#ffe6af}
+[data-mode=dark] ::selection{background:#455986;color:white}
+.theme-switch{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--well);border:1px solid var(--line);color:var(--link)}
+.theme-switch:hover{border-color:currentColor}
+[data-mode=dark] .theme-switch{color:#ffe6af}
+[data-mode=dark] .moon,[data-mode=light] .sun{display:none}
+@media(max-width:900px){
+ .masthead{position:relative;flex-wrap:wrap;justify-content:center;gap:8px}
+ .masthead nav{order:3;flex-basis:100%;justify-content:space-evenly}
+ .theme-switch{position:absolute;top:inherit;right:0;align-self:flex-start}
+}
+@media(max-width:700px){[data-mode=dark] body:before{background-position:9% center}}

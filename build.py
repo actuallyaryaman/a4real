@@ -14,6 +14,54 @@ def write_atomic(path, text):
 c=json.loads((ROOT/'content.json').read_text())
 posts,warnings=load_posts(ROOT)
 def e(value):return html.escape(str(value),quote=True)
+SAME_SITE_HOSTS={'a4real.org','www.a4real.org'}
+def is_external_web_link(href):
+    try:
+        parsed=urlparse((href or '').strip())
+        host=(parsed.hostname or '').lower().rstrip('.')
+    except ValueError:return False
+    return parsed.scheme.lower() in {'http','https'} and bool(host) and host not in SAME_SITE_HOSTS
+def merged_rel(value):
+    tokens=[]
+    for token in (value or '').split():
+        if token not in tokens:tokens.append(token)
+    present={token.lower() for token in tokens}
+    for token in ('noopener','noreferrer'):
+        if token not in present:tokens.append(token);present.add(token)
+    return ' '.join(tokens)
+LINK_SCAN=re.compile(r'''<!--.*?-->|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<a\b(?:[^>"']|"[^"]*"|'[^']*')*>''',re.I|re.S)
+LINK_ATTR=re.compile(r'''\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?''')
+def externalize_links(markup):
+    def repl(match):
+        raw=match.group(0)
+        if raw[:2].lower()!='<a':return raw
+        inner=raw[2:-1]
+        self_closing=inner.rstrip().endswith('/')
+        if self_closing:inner=inner.rstrip()[:-1]
+        attrs=[]
+        for attribute in LINK_ATTR.finditer(inner):
+            name=attribute.group(1).lower()
+            value=next((html.unescape(group) for group in attribute.group(2,3,4) if group is not None),None)
+            attrs.append((name,value))
+        if any(name=='download' for name,_ in attrs):return raw
+        href=next((value for name,value in attrs if name=='href'),None)
+        if href is None or not is_external_web_link(href):return raw
+        existing_rel=' '.join(value or '' for name,value in attrs if name=='rel')
+        rewritten=[];rel_added=False
+        for name,value in attrs:
+            if name=='target':continue
+            if name=='rel':
+                if rel_added:continue
+                rewritten.append(('rel',merged_rel(existing_rel)));rel_added=True;continue
+            rewritten.append((name,value))
+        if not rel_added:rewritten.append(('rel',merged_rel('')))
+        rewritten.append(('target','_blank'))
+        parts=['<a']
+        for name,value in rewritten:
+            parts.append(' '+name if value is None else f' {name}="{e(value)}"')
+        parts.append('/>' if self_closing else '>')
+        return ''.join(parts)
+    return LINK_SCAN.sub(repl,markup)
 def local_or_url(value):
     if not value:return None
     if urlparse(value).scheme in {'https','http','mailto'}:return value
@@ -222,6 +270,7 @@ for filename,(label,body,description) in pages.items():
     music_assets=(f'<link rel="stylesheet" href="assets/music.css?v={version("assets/music.css")}"><link rel="preconnect" href="{e(worker_url)}"><script type="module" data-source="assets/music.js">{(Path("assets/music.js")).read_text()}</script>' if filename=='index.html' else '')
     page=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(description)}"><meta name="theme-color" content="#141616"><meta property="og:type" content="{'article' if filename.startswith('blog-') else 'website'}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:image" content="{e(preview)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aryaman Srivastava — Systems &amp; Security"><meta name="twitter:card" content="summary_large_image">{canonical}<link rel="icon" href="assets/favicon.svg?v={version('assets/favicon.svg')}" type="image/svg+xml"><link rel="preload" href="assets/fonts/{display_font}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css?v={version('styles.css')}"><link rel="stylesheet" href="editorial.css?v={version('editorial.css')}"><link rel="stylesheet" href="fonts.css?v={version('fonts.css')}">{music_assets}</head><body id="top"><a class="skip" href="#main">Skip to content</a><header class="wrap masthead"><a class="author-mark" href="index.html">Aryaman Srivastava<span aria-hidden="true">.</span></a><nav aria-label="Main navigation">{nav}</nav></header><main id="main" tabindex="-1">{body}</main><footer class="wrap site-footer"><div class="footer-contact"><h2>{e(c['contactHeading'])}</h2>{a(email,'mailto:'+email,'footer-email')}<div class="link-rail">{''.join(a(p['label'],p['url']) for p in c['profileLinks'])}</div></div><div class="footer-bottom"><span>{e(c['name'])}<br><span class="footer-note">MSc Cyber Security · NTU Singapore</span></span><a href="#top">Back to top ↑</a></div></footer></body></html>'''
+    page=externalize_links(page)
     write_atomic(ROOT/filename,page);write_atomic(out/filename,page)
 for path in ['styles.css','tokens.css','editorial.css','fonts.css']:shutil.copy2(ROOT/path,out/path)
 shutil.copytree(ROOT/'assets',out/'assets',dirs_exist_ok=True)

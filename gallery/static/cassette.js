@@ -12,6 +12,11 @@ if(deck){
   deck.classList.toggle('show-track',active)
   if(active){
    song.href=track.href
+   song.target='_blank'
+   const tokens=[]
+   for(const value of [song.getAttribute('rel'),track.getAttribute('rel')])for(const token of (value||'').split(/\s+/).filter(Boolean))if(!tokens.includes(token))tokens.push(token)
+   for(const token of ['noopener','noreferrer'])if(!tokens.some(t=>t.toLowerCase()===token))tokens.push(token)
+   song.setAttribute('rel',tokens.join(' '))
    song.title=track.getAttribute('aria-label')
    song.setAttribute('aria-label',song.title)
    title.textContent=track.textContent

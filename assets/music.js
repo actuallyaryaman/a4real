@@ -76,10 +76,16 @@ export function mountMusic(card, {fetchImpl = window.fetch.bind(window), interva
     card.dataset.state=playing?'playing':'recent';card.dataset.cached=String(!!stale);
     status.textContent=playing?'Now playing':stale && data.status==='playing'?'Last seen':'Last played';
     const name=text(track.title,'Unknown track'), by=text(track.artist,'Unknown artist'), apple=appleURL(track);
-    title.hidden=false;title.textContent=name;title.title=name;title.href=apple.url;
+    title.hidden=false;title.textContent=name;title.title=name;
     if(shownTitle!==name){shownTitle=name;collapseTitle();}
     artist.hidden=false;artist.textContent=by;artist.title=by;
-    for (const link of [title,artLink]) {link.href=apple.url;link.setAttribute('aria-label',`${apple.matched?'Open':'Find'} ${name} by ${by} on Apple Music`);}
+    for (const link of [title,artLink]) {
+      link.href=apple.url;link.target='_blank';
+      const tokens=(link.getAttribute('rel')||'').split(/\s+/).filter(Boolean);
+      for (const token of ['noopener','noreferrer']) if (!tokens.some(t=>t.toLowerCase()===token)) tokens.push(token);
+      link.setAttribute('rel',tokens.join(' '));
+      link.setAttribute('aria-label',`${apple.matched?'Open':'Find'} ${name} by ${by} on Apple Music`);
+    }
     artLink.title=`${apple.matched?'Open':'Find'} on Apple Music`;
     const image=artworkURL(track.artwork);
     if (image && art.getAttribute('src')!==image) {art.hidden=true;artLink.hidden=true;art.src=image;}
