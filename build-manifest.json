@@ -7,6 +7,7 @@
     "about.html",
     "writing-workbench.html",
     "writing-off-the-clock.html",
+    "blog-ai-setup.html",
     "blog-arch-setup.html",
     "blog-pif-guide.html",
     "blog-playlist.html",
@@ -15,6 +16,11 @@
     "blog-fuelish.html"
   ],
   "posts": [
+    {
+      "slug": "ai-setup",
+      "source": "references/blog/workbench/2026-12-25-ai-setup.md",
+      "title": "How I use ChatGPT, Codex and OpenCode with Paseo"
+    },
     {
       "slug": "arch-setup",
       "source": "references/blog/2026-03-31-arch-setup.md",

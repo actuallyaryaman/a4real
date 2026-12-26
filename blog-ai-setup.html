@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How I use ChatGPT, Codex and OpenCode with Paseo — Aryaman Srivastava</title><meta name="description" content="I use Codex to plan and review the work, OpenCode to write and test the code, and Paseo to manage both sessions."><meta name="theme-color" content="#141616"><meta property="og:type" content="article"><meta property="og:title" content="How I use ChatGPT, Codex and OpenCode with Paseo — Aryaman Srivastava"><meta property="og:description" content="I use Codex to plan and review the work, OpenCode to write and test the code, and Paseo to manage both sessions."><meta property="og:image" content="https://a4real.org/assets/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aryaman Srivastava — Systems &amp; Security"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://a4real.org/blog-ai-setup.html"><meta property="og:url" content="https://a4real.org/blog-ai-setup.html"><link rel="icon" href="assets/favicon.svg?v=492ace47f2fc" type="image/svg+xml"><link rel="preload" href="assets/fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="styles.css?v=5db189e360d6"><link rel="stylesheet" href="editorial.css?v=051ba26101e5"><link rel="stylesheet" href="fonts.css?v=f7a471997d42"></head><body id="top"><a class="skip" href="#main">Skip to content</a><header class="wrap masthead"><a class="author-mark" href="index.html">Aryaman Srivastava<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="blog.html" aria-current="page">Writing</a><a href="about.html">About</a><a href="resume.html">Resume</a></nav></header><main id="main" tabindex="-1"><header class="wrap article-header"><a class="text-link" href="blog.html">All writing</a><p class="article-meta"><time datetime="2026-12-25">25 December 2026</time><span>8 min read</span><span>Linux / AI / MCP</span></p><h1>How I use ChatGPT, Codex and OpenCode with Paseo</h1><p class="article-description">I use Codex to plan and review the work, OpenCode to write and test the code, and Paseo to manage both sessions.</p><p class="article-author">By Aryaman Srivastava</p></header><div class="wrap article-layout"><article class="article-prose"><p>I don’t mind explaining what I want to build. What gets annoying is having to explain it all over again every time I start a new chat.</p>
+<p>It’s usually the smaller things too. Why did we decide against a particular approach? Which changes have I already tried? Was that issue actually fixed or did we just figure out what was causing it?</p>
+<h2 id="where-i-start">Where I start</h2>
+<p>Sometimes I open <a href="https://openai.com/chatgpt/overview/" rel="noopener noreferrer" target="_blank"><strong>ChatGPT</strong></a> with a fairly vague idea of what I want. I use it to talk things through, compare approaches and put what I’m thinking into words. Half the time, explaining why I don’t like a suggestion helps me figure out what I actually want.</p>
+<p>Once I know what I want, I take it to <a href="https://github.com/openai/codex" rel="noopener noreferrer" target="_blank"><strong>Codex</strong></a>. <strong>Codex is my orchestrator. <a href="https://github.com/anomalyco/opencode" rel="noopener noreferrer" target="_blank">OpenCode</a> is my workhorse.</strong> I use <a href="https://github.com/getpaseo/paseo" rel="noopener noreferrer" target="_blank"><strong>Paseo</strong></a> to manage both sessions.</p>
+<p>I keep the main conversation in Codex. We work out what needs to change, what to leave alone and how we’ll know it works. Codex hands the implementation over to OpenCode through Paseo. OpenCode writes the code, runs the tests and reports back. Codex reviews the changes and checks the result against what I asked for.</p>
+<p>The bit I like is that I can stay in one conversation from start to finish. I don’t have to keep copying instructions into one chat and pasting the results back into another.</p>
+<h2 id="setting-up-the-two-sessions">Setting up the two sessions</h2>
+<p>If you’re following along, install Codex and <a href="https://opencode.ai/docs/" rel="noopener noreferrer" target="_blank">OpenCode</a> and make sure both can open your project. Open the project in Paseo and start with Codex. Give it access to Paseo’s agent tools so it can start an OpenCode worker and get the result back.</p>
+<p>I’d check the connection with a read-only task first. Ask Codex to have OpenCode identify how to run the project’s tests and report back without editing anything. You should see the worker in Paseo and get its answer back in the original Codex conversation.</p>
+<p>One thing I like to make clear early on is whether I want to <strong>discuss a change, review something or actually edit the code</strong>. I might spend a fair bit of time discussing how I’d like something done before I’m ready to make a single change.</p>
+<h2 id="what-id-rather-explain-once">What I’d rather explain once</h2>
+<p>I use a Markdown file called <a href="https://github.com/agentsmd/agents.md" rel="noopener noreferrer" target="_blank"><strong>AGENTS.md</strong></a> for instructions I want both agents to follow across sessions.</p>
+<p>On Linux, I keep one shared file and link to it from <code>~/.codex/AGENTS.md</code> and <a href="https://opencode.ai/docs/rules/" rel="noopener noreferrer" target="_blank">OpenCode’s global instructions</a> at <code>~/.config/opencode/AGENTS.md</code>. If you’re making your own, a few lines are enough to get started.</p>
+<pre><code class="language-markdown">- Check what I’ve already changed before editing any files.
+- If I ask for a plan or a review, leave the files alone.
+- Tell me what you tested and what you couldn’t verify.
+- Ask before committing, pushing or publishing anything.
+</code></pre>
+<p>I keep a separate <code>AGENTS.md</code> in the project folder for things like how to run the project, which tests to use and which files are generated automatically. That way, I can change how I work on one project without affecting the others.</p>
+<p>I also keep permissions separate. Writing “ask before publishing” tells the agent what I expect. I still check what the tools I connect are allowed to do.</p>
+<h2 id="picking-up-where-i-left-off">Picking up where I left off</h2>
+<p>The first thing I want to know when I come back to a project is what we were doing and why. The second is whether the code still looks the way we left it.</p>
+<p>I use <a href="https://github.com/MemPalace/mempalace" rel="noopener noreferrer" target="_blank"><strong>MemPalace</strong></a> for the first part. I save decisions, corrections and a short note on anything unfinished. Before planning more work, I have Codex look up the relevant notes for that project.</p>
+<p>I’m quite particular about saving the reason behind a decision. If I change my mind later, I want to know what changed so an older note doesn’t send the next session down the same path again.</p>
+<p>For the second part, I have Codex check the current files and any changes I’ve made since. On larger projects I use <a href="https://github.com/Graphify-Labs/graphify" rel="noopener noreferrer" target="_blank"><strong>Graphify</strong></a> to map how files and functions connect. It helps me work out what else a change might affect. I refresh the map when the code moves around and check the source before making a decision.</p>
+<h3 id="how-do-both-agents-get-access-to-all-this">How do both agents get access to all this?</h3>
+<p><a href="https://github.com/modelcontextprotocol/modelcontextprotocol" rel="noopener noreferrer" target="_blank"><strong>MCP</strong></a> stands for Model Context Protocol. It gives tools a common way to make their features available to an agent. For instance, MemPalace provides a search tool that OpenCode can call from a chat.</p>
+<p>I use a local MemPalace setup so my sessions can reach the same project notes. If you’re setting up your own, follow the installation steps in the MemPalace repository first. Once the <code>mempalace-mcp</code> command is available, add the following to your project’s <a href="https://opencode.ai/docs/mcp-servers/" rel="noopener noreferrer" target="_blank">OpenCode configuration</a> in <code>opencode.json</code>. If you already have an <code>mcp</code> section, add just the <code>mempalace</code> entry inside it.</p>
+<pre><code class="language-json">{
+  &quot;mcp&quot;: {
+    &quot;mempalace&quot;: {
+      &quot;type&quot;: &quot;local&quot;,
+      &quot;command&quot;: [&quot;mempalace-mcp&quot;],
+      &quot;enabled&quot;: true
+    }
+  }
+}
+</code></pre>
+<p>Run <code>opencode mcp list</code> to check the connection. Then open a fresh session in Paseo and ask OpenCode to search for a project note you know exists. Then <a href="https://developers.openai.com/codex/mcp/" rel="noopener noreferrer" target="_blank">configure MCP in Codex</a> as well. Point both at the same MemPalace instance so they can retrieve the same notes. If it works in your terminal but fails in Paseo, check whether both can find the same executable. On Linux, <code>command -v mempalace-mcp</code> gives you the path to use in the configuration.</p>
+<h2 id="how-i-split-up-work-in-paseo">How I split up work in Paseo</h2>
+<p>I spend most of my time talking to Codex about the parts that need a decision. Once we agree on a plan, Codex breaks it down into pieces OpenCode can work on independently.</p>
+<p>For a small change, that might be a single assignment. For a larger one, Codex decides what can run in parallel and what has to wait. I can open any worker session in Paseo to see how it’s going.</p>
+<p>If I’m unsure about the approach, I’ll ask for a separate read-only review before the implementation starts. That gives me a second opinion while the plan is still easy to change.</p>
+<h3 id="what-codex-hands-over">What Codex hands over</h3>
+<p>OpenCode can see the project files, but it hasn’t been part of my conversation with Codex. I want the brief to make sense on its own.</p>
+<pre><code class="language-text">Goal         What should work when you’re done?
+Scope        Which files can you change? What stays untouched?
+Decisions    What have we already agreed on, and why?
+Checks       How will we know the change works?
+Handoff      What changed, what passed and what’s still open?
+</code></pre>
+<p>I use Paseo’s <strong>Progress</strong> panel to keep track of what’s running, what’s waiting for me and what’s ready to review.</p>
+<p>I don’t run everything at once. If two workers need to edit the same file, I let one finish first. Even when the files are different, both sessions are still using the same machine. There’s very little to gain from starting two heavy builds if neither of them finishes.</p>
+<p>When OpenCode reports back, Codex reads the actual changes and reruns the relevant checks. I then go through the result against what I originally asked for.</p>
+<h2 id="what-i-turn-into-a-skill">What I turn into a skill</h2>
+<p>After a while, I found myself typing out pretty much the same instructions for reviews, debugging and handoffs. That’s where <a href="https://github.com/agentskills/agentskills" rel="noopener noreferrer" target="_blank"><strong>skills</strong></a> come in.</p>
+<p>A skill is a set of instructions the agent can load when it needs to do a particular job. In OpenCode, you can make a <a href="https://opencode.ai/docs/skills/" rel="noopener noreferrer" target="_blank">project skill</a> by creating a file called <code>.opencode/skills/handoff/SKILL.md</code>. Here’s a simple version you can use.</p>
+<pre><code class="language-markdown">---
+name: handoff
+description: Prepare a short note when pausing work or switching sessions.
+---
+
+Read the current changes before writing the note.
+Summarise the goal and any decisions that affect the next step.
+List the files changed and the checks that actually ran.
+Flag anything untested or waiting for approval.
+Finish with the next step. Leave it for the next session.
+</code></pre>
+<p>The distinction that helped me was figuring out where each instruction belonged. I put a standing preference in <code>AGENTS.md</code>, a procedure I repeat in a skill and a decision we made in MemPalace. MCP is how the agent gets access to a tool when the procedure needs one.</p>
+<h2 id="before-i-close-the-chat">Before I close the chat</h2>
+<p>I want to know what changed, what was tested and what I still need to try myself. If there’s a user interface, I like to open it and use it. A screenshot tells me how it looks. I still want to know what happens when I click on it.</p>
+<p>I use <a href="https://github.com/h4ckf0r0day/obscura" rel="noopener noreferrer" target="_blank">Obscura</a> to let the agent interact with a browser through MCP. For checks I want to repeat after a change, I use <a href="https://github.com/microsoft/playwright" rel="noopener noreferrer" target="_blank">Playwright</a> to run the same steps again.</p>
+<p>Once I’m happy with the review, I have Codex prepare a handoff and save the useful bits in MemPalace under the project. I leave out the back and forth, along with anything sensitive. Usually a few lines are enough.</p>
+<p>There’s a simple way to check whether you’ve got the whole thing working. Save one decision and the reason you made it. Close the chat and open a fresh session in Paseo. Try saving the note in Codex and asking OpenCode to retrieve it. Ask this before giving it any more context.</p>
+<blockquote>
+<p>Where did we leave off, why did we decide to do it that way and what’s still left to check? Show me which note you used and compare it with the current files. Don’t change anything yet.</p>
+</blockquote>
+<p>If it gets the decision right but misses a change you made afterwards, check how it’s reading the files. If it can explain the code but has no idea why you chose that approach, check what it saved and whether the new session can retrieve it.</p>
+<p>That’s the bit I care about most. I’m quite happy to close a half-finished task for the day if I know I can come back tomorrow and carry on from the part I was actually thinking about.</p>
+<div class="article-end"><a class="text-link" href="blog.html">Back to all writing</a></div></article></div></main><footer class="wrap site-footer"><div class="footer-contact"><h2>Say hello.</h2><a class="footer-email" href="mailto:mail@a4real.org">mail@a4real.org</a><div class="link-rail"><a class="text-link" href="https://www.linkedin.com/in/actuallyaryaman" rel="noopener noreferrer" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/actuallyaryaman" rel="noopener noreferrer" target="_blank">GitHub <span aria-hidden="true">↗</span></a></div></div><div class="footer-bottom"><span>Aryaman Srivastava<br><span class="footer-note">MSc Cyber Security · NTU Singapore</span></span><a href="#top">Back to top ↑</a></div></footer></body></html>
