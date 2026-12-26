@@ -9,8 +9,12 @@
  document.addEventListener('DOMContentLoaded',reflect)
  document.addEventListener('click',event=>{
   if(!event.target.closest('.theme-switch'))return
+  // Freeze link color transitions for two frames so tab labels don't render dim
+  // against the freshly swapped slider pill while the palette changes.
+  root.dataset.themeSwitch=''
   root.dataset.mode=root.dataset.mode==='dark'?'light':'dark'
   try{localStorage.setItem('theme',root.dataset.mode)}catch{}
   reflect()
+  requestAnimationFrame(()=>requestAnimationFrame(()=>delete root.dataset.themeSwitch))
  })
 })()

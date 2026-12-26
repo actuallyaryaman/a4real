@@ -87,3 +87,10 @@
     transition: none !important;
   }
 }
+/* While the theme flips (theme.js sets data-theme-switch for two frames), tab labels
+   snap to the new palette instead of fading through a washed-out mid color over the
+   already-swapped pill background. Pill slide/drag transitions are unaffected. */
+[data-theme-switch] .segments.slider-ready > a,
+[data-theme-switch] .masthead nav.slider-ready > a {
+  transition: none;
+}

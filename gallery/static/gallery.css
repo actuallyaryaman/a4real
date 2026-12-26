@@ -39,8 +39,8 @@ body:before{z-index:0;background:#63b9e5 url(coast.webp) center/cover no-repeat;
  .masthead{flex-wrap:wrap;justify-content:center;gap:12px;padding-bottom:0}
  .masthead nav{width:100%;justify-content:space-between}
  body:before{background-position:36% center}
- .welcome-art{display:block;padding:28px 0 15px;text-align:center}
- .welcome-art p{margin:18px 0;font-size:15px}
+ .welcome-art{display:block;padding:14px 0 8px;text-align:center}
+ .welcome-art p{margin:12px 0;font-size:15px}
  .actions{justify-content:center;gap:22px;font-size:14px}
  .welcome-art figure{width:77%;max-width:300px;margin:14px auto 0}
  .library,.case-study:has(figure),.about-links,.resume-layout aside,.theme-section,.writing-index{padding:17px}
@@ -51,7 +51,7 @@ body:before{z-index:0;background:#63b9e5 url(coast.webp) center/cover no-repeat;
  .footer-contact{gap:10px}
  .footer-contact a{font-size:14px}
 }
-@media(max-width:700px){.welcome-art figure{margin:24px auto 12px;width:70%}}
+@media(max-width:700px){.welcome-art figure{margin:23px auto 6px;width:70%}}
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:InterDisplay;src:url(display.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{--body:Inter,sans-serif;--headline:InterDisplay,Inter,sans-serif;--weight:500;--tracking:-.045em}
@@ -64,7 +64,7 @@ h1,h2,h3,.pane h2,.opening h1,.row strong,.welcome-art h1{font-family:var(--head
 .row small{font-size:14px;margin-top:4px}
 .welcome-art p{font-size:16px;letter-spacing:-.02em;line-height:1.65}
 @media(max-width:850px){.masthead nav{font-size:14px}}
-@media(max-width:700px){.welcome-art h1{font-size:clamp(44px,12.4vw,70px)}.welcome-art p{font-size:14px}.pane h2{font-size:22px}.masthead nav{font-size:13px}}
+@media(max-width:700px){.welcome-art h1{font-size:clamp(32px,10vw,54px)}.welcome-art p{font-size:14px}.pane h2{font-size:22px}.masthead nav{font-size:13px}}
 @media(max-width:365px){.masthead nav{font-size:12px;gap:9px}}
 .welcome-art>div>p{max-width:39ch;margin:20px 0 10px}
 .welcome-art p a{text-decoration:underline;text-decoration-color:#668985}
@@ -89,7 +89,7 @@ h1,h2,h3,.pane h2,.opening h1,.row strong,.welcome-art h1{font-family:var(--head
 @keyframes reel-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){.mixtapes[data-state=playing] .mix-listening .reel{animation:reel-turn 13s linear infinite}}
 @media(prefers-reduced-motion:reduce){.reel{animation:none!important}}
-@media(max-width:700px){.welcome-art>div>p{margin-inline:auto}.welcome-art .role{margin-inline:auto;font-size:13px}.welcome-art .mixtapes{width:85%;padding:5px 0 0}.mix-now{margin-top:22px;min-height:44px}.mix-artist{font-size:13px}}
+@media(max-width:700px){.welcome-art>div>p{margin-inline:auto}.welcome-art .role{margin-inline:auto;font-size:13px}.welcome-art .mixtapes{width:72%;padding:0}.mix-now{margin-top:22px;min-height:44px}.mix-artist{font-size:13px}}
 .calendar{font-size:14px;margin:26px 0;color:var(--muted)}
 .cal-head,.cal-foot,.scale{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
 .cal-head a{font-weight:500;color:var(--text)}
@@ -112,7 +112,7 @@ h1,h2,h3,.pane h2,.opening h1,.row strong,.welcome-art h1{font-family:var(--head
 .brand{display:inline-flex;align-items:center;width:122px;min-height:44px;color:#123e46}
 .brand svg{width:100%;height:auto;overflow:visible}
 @media(max-width:850px){.brand{width:105px}}
-@media(max-width:700px){.masthead{gap:6px;padding-top:10px}.brand{width:100px}}
+@media(max-width:700px){.masthead{gap:6px;padding-top:6px}.brand{width:100px}}
 
 @media(min-width:851px){
  .resume-layout{grid-template-columns: minmax(355px,37%) minmax(0,1fr)}
@@ -151,3 +151,13 @@ code,pre,kbd,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 }
 .cal-head a,.primary,.resume-fold summary{font-family:var(--headline);font-weight:var(--weight)}
 .mix:not([href]){cursor:default}
+
+/* Keep the greeting on one line where it fits, without forcing nowrap. */
+@media(max-width:700px){
+ .welcome-art h1 br{display:none}
+ .welcome-art>div>p:first-of-type{margin-top:14px}
+ body{padding-top:8px}
+ .welcome-art .role{margin-bottom:14px}
+ .welcome-art .mix-now{margin-top:12px;min-height:36px}
+ .library{padding:14px 16px}
+}

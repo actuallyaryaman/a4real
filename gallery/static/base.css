@@ -86,6 +86,7 @@ figcaption{margin-top:12px}
 details,summary{padding-block:7px}
 summary{color:var(--link)}
 .editorial-section,.resume-section,.article-end{margin-top:38px}
+.article-end{border-top:1px solid var(--line);padding-top:22px}
 .section-title{justify-content:space-between;margin-bottom:18px}
 .other-work article{display:grid;grid-template-columns:1fr 2fr 100px;gap:20px;align-items:baseline}
 .changes,.writing-columns,.resume-layout,.about-letter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
@@ -109,13 +110,20 @@ summary{color:var(--link)}
 .writing-index{margin-top:24px}
 .post-row h2{font-size:22px}
 .post-row p{font-size:16px}
-.article-layout,.article-header{max-width:720px}
+/* .wrap specificity beats the 980px wrap cap in the theme layer; ~720px at 17px is ~70ch. */
+.wrap.article-layout,.wrap.article-header{max-width:720px}
 .article-header h1{margin-top:22px;line-height:1.1}
 .article-prose{line-height:1.8}
 .article-prose :is(h2,h3){margin-block:36px 14px}
 .article-prose p{margin-block:16px}
 .article-prose a{font-size:inherit}
-pre,table{display:block;overflow:auto;max-width:100%;padding:16px;background:var(--well);border-radius:12px;font-size:14px}
+.article-prose :is(ul,ol){margin-block:16px;padding-left:26px}
+.article-prose li+li{margin-top:6px}
+.article-prose li>:is(ul,ol){margin-block:6px}
+.article-prose blockquote{margin-block:18px;padding:14px 20px;border-left:3px solid var(--link);background:var(--well);border-radius:2px 12px 12px 2px}
+.article-prose blockquote p{margin:0}
+.article-prose :not(pre)>code{font-size:.88em;background:var(--well);padding:2px 6px;border-radius:6px}
+pre,table{display:block;overflow:auto;max-width:100%;padding:16px;background:var(--well);border:1px solid var(--line);border-radius:12px;font-size:14px}
 td,th{padding:8px}
 @media(max-width:850px){
 .opening{padding-inline:5px;grid-template-columns:1fr 245px}
@@ -139,9 +147,9 @@ body{padding-top:15px;font-size:16px}
 .display{margin:0;min-height:68px;gap:8px}
 .music-cover{width:38px}
 .library,.case-study:has(figure),.about-links,.writing-index,.theme-section,.resume-layout aside{padding:20px;border-radius:20px}
-.segments{position:static;margin:0 0 18px}
+.segments{position:static;margin:0 0 10px}
 .segments a{flex:1;text-align:center;padding:8px 4px}
-.pane h2{font-size:21px;margin-bottom:13px}
+.pane h2{font-size:21px;margin-bottom:10px}
 .row{gap:12px;grid-template-columns:40px 1fr auto;padding:15px 0}
 .tile{width:40px;height:40px}
 .row small{font-size:14px;line-height:1.35}
